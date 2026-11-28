@@ -539,7 +539,7 @@
         ],
         "recognition": "OCR",
         "expected": [
-            "点击任意处进入游戏"
+            "任意"
         ],
         "action": "Click"
     },
