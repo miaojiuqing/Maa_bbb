@@ -539,7 +539,7 @@
         ],
         "recognition": "OCR",
         "expected": [
-            "任意"
+            "任意.*"
         ],
         "action": "Click"
     },
