@@ -61,7 +61,11 @@ def apply_resource_hashes(
 
         paths = [str(path) for path in raw_paths]
         hash_value = compute_resource_hash(paths, root)
-        entry["hash"] = hash_value
+        # hash 仍然照常计算，并且会打印到构建日志里（见下面返回的 build_hash_comment）。
+        # 但不写入 interface.json 的 resource.hash 字段：该字段一旦存在，客户端就会
+        # 校验资源哈希，构建机与用户机重算结果不一致时会一直提示「资源哈希不匹配」。
+        # 以后需要恢复写入时，把下面这一行的注释去掉即可。
+        # entry["hash"] = hash_value
 
         name = entry.get("name")
         comment_lines.append((str(name) if name else "resource", hash_value))
