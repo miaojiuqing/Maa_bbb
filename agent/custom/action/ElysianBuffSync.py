@@ -18,6 +18,8 @@ BUFF_ROWS = (
 )
 
 BUFF_COSTS = (0, 5, 5, 10, 10, 15, 15)
+# 战前增益界面右上角固定显示「x/30」，7 条全部勾选的总负荷是 60，超出上限的部分必然选不上。
+BUFF_LIMIT = 30
 # 桌面端实测行距 61px（与安卓一致）；读不到两行以上时用它兜底推算行位置。
 FALLBACK_STEP = 61
 
@@ -198,50 +200,116 @@ class ElysianBuffSync(CustomAction):
         selected = bool(self.hit(scratch, frame, override))
         return selected, (1186, y)
 
+    def click(self, point, hold=0):
+        """点击一个坐标；hold 大于 0 时改用「按下-保持-抬起」。
+
+        桌面端 PostMessageWithCursorPos 的 click 在抬键后约 10ms 就把光标移回原位，
+        游戏偶尔会拿恢复后的光标位置做命中判定，于是这次点击被吞掉；
+        拉长按下保持时间能让游戏在光标还在目标上时收到抬起事件。
+        """
+        if self.stopped():
+            raise RuntimeError("用户停止战前增益同步")
+        controller = self.context.tasker.controller
+        if hold <= 0:
+            if not controller.post_click(*point).wait().succeeded:
+                raise RuntimeError("战前增益点击失败")
+            return
+        x, y = point
+        if not controller.post_touch_down(x, y).wait().succeeded:
+            raise RuntimeError("战前增益按下失败")
+        try:
+            self.delay.wait(hold)
+        finally:
+            if not controller.post_touch_up().wait().succeeded:
+                raise RuntimeError("战前增益抬起失败")
+
+    def confirm(self, index, desired, settle=.5):
+        """点击后隔一会儿再判读一次，避免把「已经生效但截图还是旧帧」误判成没点上而重复点击。
+
+        桌面端 PostMessageWithCursorPos 点击偶发丢失，重复点击会把刚勾上的条目又取消掉，
+        所以这里多等一帧再确认，减少无意义的第二次点击。
+        """
+        self.wait(settle)
+        if self.row_state(index)[0] == desired:
+            return True
+        self.wait(.35)
+        return self.row_state(index)[0] == desired
+
     def set_row(self, index, desired):
-        for attempt in range(3):
+        """把第 index 条对齐到 desired；点击丢失或负荷超限时放弃该条并返回 False，不中断整个任务。"""
+        for attempt in range(4):
             selected, point = self.row_state(index)
             if selected == desired:
                 return True
-            if attempt == 2:
-                raise RuntimeError(f"战前增益第 {index + 1} 条无法" + ("选中，可能负荷不足" if desired else "取消"))
             self.logger.info(f"战前增益第 {index + 1} 条：" + ("补选" if desired else "取消旧选择"))
-            if self.stopped():
-                raise RuntimeError("用户停止战前增益同步")
-            if not self.context.tasker.controller.post_click(*point).wait().succeeded:
-                raise RuntimeError("战前增益点击失败")
-            self.wait(.5)
+            # 第一次走普通点击；被吞掉时改成稍长的按下再抬起，命中率更高。
+            self.click(point, hold=0 if attempt == 0 else .12)
+            if self.confirm(index, desired):
+                return True
             if self.hit("往世乐土-增益选择-增益负荷", self.capture()):
-                if desired:
-                    # 负荷超上限：撤销这次选择并跳过该条，而不是让整个任务失败
-                    self.logger.info(f"战前增益第 {index + 1} 条超出负荷上限，取消并跳过")
-                    self.context.tasker.controller.post_click(*point).wait()
-                    self.wait(.5)
-                    return False
-                raise RuntimeError(f"战前增益第 {index + 1} 条触发负荷上限，无法满足当前配置")
+                # 游戏已弹出负荷上限提示：这次选择不会被接受，提示浮层还会挡住后面的点击。
+                self.logger.info(f"战前增益第 {index + 1} 条超出负荷上限，跳过")
+                self.wait(1.2)
+                return False
+        # 桌面端实测同一坐标可能连点三四次都没反应，保留现场提示后继续，避免整个任务卡死在选词条。
+        self.logger.warning(f"战前增益第 {index + 1} 条点击未生效，已放弃该条")
+        return False
+
+    def budget(self, targets):
+        """按负荷上限裁剪目标：总额超出 30 时保序保留前面的条目，避免对必然选不上的位置反复点击。"""
+        total = sum(BUFF_COSTS[index] for index, wanted in enumerate(targets) if wanted)
+        if total <= BUFF_LIMIT:
+            return list(targets)
+        kept, used, dropped = [], 0, []
+        for index, wanted in enumerate(targets):
+            if wanted and used + BUFF_COSTS[index] > BUFF_LIMIT:
+                kept.append(False)
+                dropped.append(str(index + 1))
+                continue
+            if wanted:
+                used += BUFF_COSTS[index]
+            kept.append(bool(wanted))
+        message = (f"战前增益配置总负荷 {total} 超过上限 {BUFF_LIMIT}，"
+                   f"第 {'、'.join(dropped)} 条选不上，已自动跳过")
+        self.logger.warning(message)
+        self.logger.ui(message + "（可在任务设置里关掉部分增益）", "yellow")
+        return kept
 
     def sync(self, targets):
+        targets = self.budget(targets)
         skipped = []
         for desired in (False, True):
             for upper, indexes in ((True, range(3)), (False, range(3, 7))):
                 self.edge(upper)
                 for index in indexes:
-                    if targets[index] == desired:
-                        ok = self.set_row(index, desired)
-                        if desired and ok is False:
-                            targets[index] = False
-                            skipped.append(index + 1)
+                    if targets[index] != desired:
+                        continue
+                    if self.set_row(index, desired):
+                        continue
+                    if desired:
+                        targets[index] = False
+                    skipped.append(index + 1)
         if skipped:
             self.logger.ui(
-                "增益负荷达到上限，已跳过第 " + "、".join(str(i) for i in skipped) + " 条，继续战斗",
+                "增益负荷达到上限或点击未生效，第 " + "、".join(str(i) for i in skipped) + " 条按当前状态继续",
                 "yellow")
         # 全部选择完成后再复核，防止游戏因互斥或刷新取消先前勾选。
+        # 这里只补点一次；仍不一致时记录告警并继续，卡死在选词条比少一条增益进战斗更糟。
+        wrong = []
         for upper, indexes in ((True, range(3)), (False, range(3, 7))):
             self.edge(upper)
             for index in indexes:
-                selected, _ = self.row_state(index)
-                if selected != targets[index]:
-                    raise RuntimeError(f"战前增益第 {index + 1} 条最终状态与配置不一致")
+                if self.row_state(index)[0] == targets[index]:
+                    continue
+                if self.set_row(index, targets[index]):
+                    continue
+                targets[index] = self.row_state(index)[0]
+                wrong.append(str(index + 1))
+        if wrong:
+            message = f"战前增益第 {'、'.join(wrong)} 条最终状态与配置不一致，已按当前选择继续"
+            self.logger.warning(message)
+            self.logger.ui(message, "yellow")
+        return targets
 
     def run(self, context, argv):
         self.context = context
@@ -254,11 +322,12 @@ class ElysianBuffSync(CustomAction):
             if len(targets) != 7 or any(type(value) is not bool for value in targets):
                 raise ValueError("战前增益目标必须包含七个是/否设置")
             self.logger.ui("按配置核对战前增益：先取消旧选择，再补选", "cyan")
-            self.sync(targets)
+            applied = self.sync(targets)
             if not context.override_pipeline({"乐土战前-同步增益": {"enabled": False}}):
                 raise RuntimeError("战前增益同步完成标记失败")
-            self.logger.info(f"战前增益同步完成：{targets}")
-            self.logger.ui("战前增益已逐项核对，与配置一致", "cyan")
+            self.logger.info(f"战前增益同步完成：{applied}")
+            if isinstance(applied, (list, tuple)) and list(applied) == list(targets):
+                self.logger.ui("战前增益已逐项核对，与配置一致", "cyan")
             return True
         except Exception as exc:
             self.logger.error(str(exc))
