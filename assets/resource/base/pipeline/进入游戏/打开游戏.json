@@ -566,7 +566,7 @@
         ],
         "recognition": "OCR",
         "expected": [
-            "所有资源已下载完成"
+            "所有资源已下载完成.*"
         ],
         "action": "Click",
         "target": [
