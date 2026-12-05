@@ -73,6 +73,7 @@
         },
         "渠道服包名测试": {
             "type": "select",
+            "default_case": "官服",
             "cases": [
                 {
                     "name": "官服",
@@ -151,8 +152,7 @@
                         }
                     }
                 }
-            ],
-            "default_case": "不测"
+            ]
         }
     }
 }
