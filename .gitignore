@@ -460,3 +460,4 @@ debug
 /.venv/
 /assets/resource/base/model/ocr/
 development-notes/
+AI_test/
