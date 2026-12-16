@@ -454,7 +454,7 @@ class ElysianRun(CustomAction):
             if abs(cx-640) > 100:
                 self.phase("对准传送门", self.state.target)
                 delta=max(-90,min(90,int((cx-640)*.25)))
-                self.swipe(760,301,760+delta,301,200)
+                self.swipe(640, 360, 640+delta, 360, 200)
                 return
             self.phase("靠近传送门", self.state.target + f"，第 {self.nav_steps+1} 步")
             self.motion.walk(self.context, max(-65,min(65,int((cx-640)*.35))), .25 if box[2]>=100 else .6)
@@ -505,7 +505,7 @@ class ElysianRun(CustomAction):
                 cx=sum(r["box"][0]+r["box"][2]/2 for r in frames)/len(frames)
                 self.phase("靠近门框", "展开后再识别刻印体系")
                 if abs(cx-640)>100:
-                    self.swipe(760,301,760+max(-90,min(90,int((cx-640)*.25))),301,200)
+                    self.swipe(640, 360, 640+max(-90,min(90,int((cx-640)*.25))), 360, 200)
                     return
                 self.motion.walk(self.context,max(-65,min(65,int((cx-640)*.35))))
                 self.nav_steps+=1
@@ -538,7 +538,7 @@ class ElysianRun(CustomAction):
                 self.save(True)
                 # 桌面端视角拖动换算比模拟器小，单次多转一点、允许多转几轮，
                 # 否则容易在门刚好卡在视野边缘时一直找不到。
-                self.swipe(900, 301, 700, 301, 320)
+                self.swipe(640, 360, 440, 360, 320)
                 self.turns += 1
                 if self.turns >= 40:
                     raise RunHalt("40 次视角搜索及位置恢复后仍未找到可确认的门，现场已保存")
@@ -592,7 +592,7 @@ class ElysianRun(CustomAction):
             self.nav_steps = self.turns = 0
             self.phase("门前重试", f"点击前往未生效，后退并转视角重新靠近（第 {self.enter_recovery}/{GATE_ENTER_RECOVERIES} 次）")
             self.motion.walk(self.context, 0, .30, dy=96)
-            self.swipe(760, 301, 640, 301, 260)
+            self.swipe(640, 360, 520, 360, 260)
             return True
         if elapsed < GATE_LOAD_WAIT_S:
             return True
