@@ -1307,8 +1307,8 @@ class ElysianRun(CustomAction):
             self.target = None
             self.state.target = ""
             self.turns = self.nav_steps = 0
-            if time.monotonic() - self.floor_since > 360:
-                raise RunHalt("本层战斗超过 6 分钟，可能输出不足或未能接敌")
+            if time.monotonic() - self.floor_since > 480:
+                raise RunHalt("本层战斗超过 8 分钟，可能输出不足或未能接敌")
             self.phase(
                 "战斗", f"{self.state.role}·{self.required_signet()}：按角色出招表"
             )
