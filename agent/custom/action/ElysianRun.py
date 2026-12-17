@@ -609,6 +609,8 @@ class ElysianRun(CustomAction):
             self.click(*point, 1.2)
             self.progress_at = time.monotonic()
             return
+        if self.nav_steps >= 40:
+            raise RunHalt("靠近门 40 步仍未读到交互提示，现场已保存")
         detected_gates = self.detect_gates()
         gates = [
             gate
@@ -665,6 +667,8 @@ class ElysianRun(CustomAction):
             self.target = None
             self.state.target = ""
         if gate:
+            if not self.target:
+                self.nav_steps = 0
             self.lost_frames = 0
             self.target = gate
             self.state.target = GATE_NAMES[gate["cls_index"]]
@@ -819,8 +823,6 @@ class ElysianRun(CustomAction):
                     raise RunHalt(
                         "40 次视角搜索及位置恢复后仍未找到可确认的门，现场已保存"
                     )
-        if self.nav_steps >= 40:
-            raise RunHalt("靠近门 40 步仍未读到交互提示，现场已保存")
 
     def gate_prompt(self):
         # PC 的「前往」在右侧更靠下（实测 x≈1105..1250、y≈428..467），
