@@ -50,6 +50,15 @@
     "乐土关内-战斗重试配置": {
         "action": {"type": "Custom", "param": {"custom_action": "ElysianConfigure", "custom_action_param": {"max_retries": 2}}}
     },
+    "乐土关内-找门超时配置": {
+        "action": {"type": "Custom", "param": {"custom_action": "ElysianConfigure", "custom_action_param": {"gate_timeout_minutes": 3}}}
+    },
+    "乐土关内-找门超时处理配置": {
+        "action": {"type": "Custom", "param": {"custom_action": "ElysianConfigure", "custom_action_param": {"gate_timeout_action": "retry"}}}
+    },
+    "乐土关内-找门超时重试配置": {
+        "action": {"type": "Custom", "param": {"custom_action": "ElysianConfigure", "custom_action_param": {"gate_timeout_retries": 1}}}
+    },
     "乐土关内-战斗失败-直接结算": {
         "recognition": {
             "type": "OCR",
@@ -143,6 +152,177 @@
                 "template": ["通用/主页的出击.png"]
             }
         }
+    },
+    "乐土关内-找门超时-直接结算": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [315, 600, 228, 112],
+                "expected": ["放弃并结算"]
+            }
+        },
+        "action": {"type": "Click"},
+        "post_delay": 3000,
+        "next": [
+            "乐土关内-找门超时-直接结算-放弃确认",
+            "乐土关内-找门超时-直接结算-战斗失败",
+            "乐土关内-战斗失败-直接结算",
+            "乐土关内-战斗失败-已回乐土大厅",
+            "乐土关内-战斗失败-已回主界面"
+        ],
+        "timeout": 120000
+    },
+    "乐土关内-找门超时-直接结算-放弃确认": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [300, 430, 340, 130],
+                "expected": ["^放弃$"]
+            }
+        },
+        "action": {"type": "Click"},
+        "post_delay": 3000,
+        "next": [
+            "乐土关内-找门超时-直接结算-战斗失败",
+            "乐土关内-战斗失败-直接结算",
+            "乐土关内-战斗失败-已回乐土大厅",
+            "乐土关内-战斗失败-已回主界面"
+        ],
+        "timeout": 120000
+    },
+    "乐土关内-找门超时-直接结算-战斗失败": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [307, 165, 348, 126],
+                "expected": ["战斗失败"]
+            }
+        },
+        "action": {"type": "Click"},
+        "post_delay": 3000,
+        "next": [
+            "乐土关内-战斗失败-直接结算",
+            "乐土关内-战斗失败-已回乐土大厅",
+            "乐土关内-战斗失败-已回主界面"
+        ],
+        "timeout": 120000
+    },
+    "乐土关内-找门超时-重新挑战": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [600, 600, 300, 112],
+                "expected": ["放弃战斗"]
+            }
+        },
+        "action": {"type": "Click"},
+        "post_delay": 3000,
+        "next": [
+            "乐土关内-找门超时-重新挑战-放弃确认",
+            "乐土关内-找门超时-重新挑战-战斗失败",
+            "乐土关内-找门超时-重新挑战-计分页重试",
+            "乐土关内-找门超时-快速出击"
+        ],
+        "timeout": 120000
+    },
+    "乐土关内-找门超时-重新挑战-放弃确认": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [300, 430, 340, 130],
+                "expected": ["^放弃$"]
+            }
+        },
+        "action": {"type": "Click"},
+        "post_delay": 3000,
+        "next": [
+            "乐土关内-找门超时-重新挑战-战斗失败",
+            "乐土关内-找门超时-重新挑战-计分页重试",
+            "乐土关内-找门超时-快速出击"
+        ],
+        "timeout": 120000
+    },
+    "乐土关内-找门超时-重新挑战-战斗失败": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [307, 165, 348, 126],
+                "expected": ["战斗失败"]
+            }
+        },
+        "action": {"type": "Click"},
+        "post_delay": 3000,
+        "next": [
+            "乐土关内-找门超时-重新挑战-计分页重试",
+            "乐土关内-找门超时-快速出击"
+        ],
+        "timeout": 120000
+    },
+    "乐土关内-找门超时-重新挑战-计分页重试": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [700, 600, 300, 110],
+                "expected": ["重新挑战本层"]
+            }
+        },
+        "action": {"type": "Click"},
+        "post_delay": 3000,
+        "next": ["乐土关内-找门超时-已重新进入战斗"],
+        "timeout": 120000
+    },
+    "乐土关内-找门超时-快速出击": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [1085, 552, 182, 167],
+                "expected": ["快速出击"]
+            }
+        },
+        "action": {"type": "Click"},
+        "post_delay": 3000,
+        "next": [
+            "乐土关内-找门超时-深层序列",
+            "乐土关内-找门超时-继续挑战"
+        ],
+        "timeout": 120000
+    },
+    "乐土关内-找门超时-深层序列": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [797, 48, 367, 208],
+                "expected": ["深层序列"]
+            }
+        },
+        "action": {"type": "Click"},
+        "post_delay": 3000,
+        "next": ["乐土关内-找门超时-继续挑战"],
+        "timeout": 120000
+    },
+    "乐土关内-找门超时-继续挑战": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [898, 484, 188, 84],
+                "expected": ["继续挑战"]
+            }
+        },
+        "action": {"type": "Click"},
+        "post_delay": 3000,
+        "next": ["乐土关内-找门超时-已重新进入战斗"],
+        "timeout": 120000
+    },
+    "乐土关内-找门超时-已重新进入战斗": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "green_mask": true,
+                "roi": [0, 0, 143, 145],
+                "template": ["战斗相关/战中检查/战斗中.png"]
+            }
+        },
+        "timeout": 120000
     },
     "乐土关内-接管": {
         "enabled": false,

@@ -290,6 +290,7 @@ class ElysianRun(CustomAction):
                     self.shop_passing = False
                     self.shop_miss = 0
                     self.retry_floor_attempts = 0
+                    self.gate_timeout_used = 0
                     self.battle_finished = False
                     self.active_hud_frames = 0
                     self.floor_since = time.monotonic()
@@ -479,6 +480,7 @@ class ElysianRun(CustomAction):
         if self.required_signet() in text:
             self.state.build_verified = True
         self.pending_signet = None
+        self.nav_started = 0
         self.phase("已获得刻印", normalize(text)[:48])
 
     def gate_panel(self):
@@ -523,6 +525,53 @@ class ElysianRun(CustomAction):
         elif any(name in self.text for name in self.state.disabled_families):
             raise RunHalt("下一层选择中没有可用的非禁用刻印，已保留现场")
 
+    def handle_gate_timeout(self):
+        minutes = self.state.gate_timeout_minutes
+        self.phase("找门超时", f"本层找门超过 {minutes} 分钟")
+        self.save(True)
+        if self.state.gate_timeout_action == "retry":
+            if self.gate_timeout_used >= self.state.gate_timeout_retries:
+                raise RunHalt(
+                    f"本层找门超过 {minutes} 分钟，已达到最大重试次数 "
+                    f"{self.state.gate_timeout_retries}，已停止并保留现场"
+                )
+            self.gate_timeout_used += 1
+            self.phase(
+                "找门超时重试",
+                f"第 {self.gate_timeout_used}/{self.state.gate_timeout_retries} 次",
+            )
+            self.click(43, 36, 3)
+            detail = self.context.run_task("乐土关内-找门超时-重新挑战")
+            if not (detail and detail.status.succeeded):
+                raise RunHalt("找门超时重试未能确认重新进入战斗，已停止并保留现场")
+            self.nav_started = 0
+            self.nav_steps = self.turns = 0
+            self.lost_frames = self.nav_recoveries = 0
+            self.frame_target = None
+            self.frame_lost = 0
+            self.target = None
+            self.state.target = ""
+            self.battle_finished = False
+            self.active_hud_frames = 0
+            self.peace_since = 0
+            self.floor_since = self.progress_at = time.monotonic()
+            self.enter_attempts = self.enter_failure_reads = 0
+            self.enter_pending = None
+            self.enter_recovery = 0
+            self.gate_pause_used = False
+            self.gate_recovery_phase = None
+            self.prompt_missing = 0
+            self.combat.ultimate_at.clear()
+            return
+        self.phase("找门超时直接结算", "直接结算并结束任务")
+        self.click(43, 36, 3)
+        detail = self.context.run_task("乐土关内-找门超时-直接结算")
+        if not (detail and detail.status.succeeded):
+            raise RunHalt("找门超时直接结算后未能确认回到乐土大厅或主界面，已停止并保留现场")
+        self.state.result = "已结算"
+        self.checkpoint.unlink(missing_ok=True)
+        raise RunHalt(f"本层找门超过 {minutes} 分钟，已直接结算并结束任务")
+
     def navigate(self):
         if not self.nav_started:
             self.nav_started = time.monotonic()
@@ -538,16 +587,9 @@ class ElysianRun(CustomAction):
         if self.state.target in self.state.disabled_families:
             self.target = None
             self.state.target = ""
-        if time.monotonic() - self.nav_started > 180:
-            if (
-                self.enter_attempts
-                and (prompt or blind)
-                and at_name
-                and not self.gate_pause_used
-            ):
-                self.start_gate_pause_recovery()
-                return
-            raise RunHalt("本层找门超过 180 秒，现场已保存")
+        if time.monotonic() - self.nav_started > self.state.gate_timeout_minutes * 60:
+            self.handle_gate_timeout()
+            return
         left = "".join(
             normalize(i["text"])
             for i in self.items
@@ -738,7 +780,6 @@ class ElysianRun(CustomAction):
                     self.frame_target = None
                     self.frame_lost = 0
                     self.nav_steps = self.turns = 0
-                    self.nav_started = 0
                     return
             # 16 层是「商店+首领」双层：场景整片紫红岩壁与粉色裂纹，
             # 颜色兜底会把背景光柱当成门框（实测 20:52:13 命中 [504,196,111,207]，
@@ -887,7 +928,6 @@ class ElysianRun(CustomAction):
             self.target = None
             self.state.target = ""
             self.prompt_missing = 0
-            self.nav_started = 0
             self.nav_steps = self.turns = 0
             self.phase(
                 "门前重试",
@@ -937,7 +977,7 @@ class ElysianRun(CustomAction):
         if not paused and self.arena():
             self.gate_recovery_phase = None
             self.enter_attempts = self.enter_failure_reads = 0
-            self.nav_started = self.progress_at = time.monotonic()
+            self.progress_at = time.monotonic()
             self.phase("暂停恢复完成", "重新识别门，最多再尝试前往 3 次")
             # 返回关卡这一帧只确认恢复，下次截图才允许点击。
             return True
@@ -1016,6 +1056,11 @@ class ElysianRun(CustomAction):
                         "gate_priority",
                         "disabled_families",
                         "shop_enabled",
+                        "failure_action",
+                        "max_retries",
+                        "gate_timeout_minutes",
+                        "gate_timeout_action",
+                        "gate_timeout_retries",
                     )
                 }
             )
@@ -1089,7 +1134,6 @@ class ElysianRun(CustomAction):
         self.target = None
         self.state.target = ""
         self.turns = self.nav_steps = 0
-        self.nav_started = 0
         self.phase("离开商店", "购买结束，绕开摊位前往出口")
         self.click_text("返回$", [0, 0, 210, 90], 0.8)
 
@@ -1324,6 +1368,7 @@ class ElysianRun(CustomAction):
             self.target = None
             self.state.target = ""
             self.turns = self.nav_steps = 0
+            self.nav_started = 0
             if time.monotonic() - self.floor_since > 480:
                 raise RunHalt("本层战斗超过 8 分钟，可能输出不足或未能接敌")
             self.phase(
@@ -1381,6 +1426,9 @@ class ElysianRun(CustomAction):
             "shop_enabled",
             "failure_action",
             "max_retries",
+            "gate_timeout_minutes",
+            "gate_timeout_action",
+            "gate_timeout_retries",
         )
         settings = {key: params[key] for key in allowed if key in params}
         self.state = RunState(**settings)
@@ -1423,6 +1471,7 @@ class ElysianRun(CustomAction):
         self.settlement_result_seen = False
         self.settlement_animation_waits = 0
         self.retry_floor_attempts = 0
+        self.gate_timeout_used = 0
         self.checkpoint = self.root / (
             "development-notes/pending-settlement-assistant.json"
             if getattr(self, "stage_only", False)
@@ -1478,7 +1527,7 @@ class ElysianRun(CustomAction):
             self.state.reason = "用户停止"
         except RunHalt as exc:
             self.state.reason = str(exc)
-            if self.state.result != "通关":
+            if self.state.result not in ("通关", "已结算"):
                 self.state.result = "需要处理"
             self.report(self.state.reason)
         except Exception as exc:

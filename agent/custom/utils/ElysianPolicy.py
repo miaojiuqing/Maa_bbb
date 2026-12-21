@@ -60,6 +60,9 @@ class RunState:
     shop_enabled: bool = True
     failure_action: str = "retry"
     max_retries: int = 2
+    gate_timeout_minutes: int = 3
+    gate_timeout_action: str = "retry"
+    gate_timeout_retries: int = 1
     def has(self, name):
         key = compare_key(name)
         return bool(key) and any(key in compare_key(s) for s in self.acquired)

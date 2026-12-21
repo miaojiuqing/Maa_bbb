@@ -26,6 +26,20 @@ def setting(context, name):
     return json.loads(value) if isinstance(value, str) else value
 
 
+def read_int_setting(context, name, key, default, label, minimum=0, unit=""):
+    """读取整数配置；布尔值、非法类型和越界值给出可读错误。"""
+    value = setting(context, name).get(key, default)
+    if isinstance(value, bool):
+        raise ValueError(f"{label}设置无效")
+    try:
+        value = int(value)
+    except (TypeError, ValueError):
+        raise ValueError(f"{label}设置无效")
+    if value < minimum:
+        raise ValueError(f"{label}不能小于 {minimum}{unit}")
+    return value
+
+
 def action_parameters(argv):
     """读自定义动作本次收到的参数；缺失或非法时返回空字典。"""
     raw = getattr(argv, "custom_action_param", None)
@@ -88,17 +102,20 @@ def read_settings(context):
     failure_action = setting(context, "乐土关内-战斗失败配置").get("failure_action", "retry")
     if failure_action not in ("retry", "settle"):
         raise ValueError("战斗失败处理设置无效")
-    max_retries = setting(context, "乐土关内-战斗重试配置").get("max_retries", 2)
-    if isinstance(max_retries, bool):
-        raise ValueError("最大重试次数设置无效")
-    try:
-        max_retries = int(max_retries)
-    except (TypeError, ValueError):
-        raise ValueError("最大重试次数设置无效")
-    if max_retries < 0:
-        raise ValueError("最大重试次数不能小于 0")
     result["failure_action"] = failure_action
-    result["max_retries"] = max_retries
+    result["max_retries"] = read_int_setting(
+        context, "乐土关内-战斗重试配置", "max_retries", 2, "最大重试次数"
+    )
+    gate_action = setting(context, "乐土关内-找门超时处理配置").get("gate_timeout_action", "retry")
+    if gate_action not in ("retry", "settle"):
+        raise ValueError("找门超时处理设置无效")
+    result["gate_timeout_minutes"] = read_int_setting(
+        context, "乐土关内-找门超时配置", "gate_timeout_minutes", 3, "找门时间限制", 1, " 分钟"
+    )
+    result["gate_timeout_action"] = gate_action
+    result["gate_timeout_retries"] = read_int_setting(
+        context, "乐土关内-找门超时重试配置", "gate_timeout_retries", 1, "找门超时最大重试次数"
+    )
     disabled = setting(context, "乐土关内-禁用刻印配置").get("disabled", [])
     if not isinstance(disabled, list) or any(name not in DISABLABLE_FAMILIES for name in disabled):
         raise ValueError("禁用刻印设置无效")

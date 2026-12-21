@@ -19,7 +19,9 @@
                 "往世乐土-刻印优先级自选",
                 "往世乐土-门的选择优先级",
                 "往世乐土-禁用刻印",
-                "往世乐土-战斗失败处理"
+                "往世乐土-战斗失败处理",
+                "往世乐土-找门超时时间",
+                "往世乐土-找门超时处理"
             ]
         }
     ],
@@ -3601,6 +3603,105 @@
                             "custom_action": "ElysianConfigure",
                             "custom_action_param": {
                                 "max_retries": "{往世乐土-最大重试次数输入}"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "往世乐土-找门超时时间": {
+            "label": "找门超时时间",
+            "description": "战斗结束并选完刻印后开始找门，超过填写的分钟数仍未进入门时触发处理，默认 3 分钟。",
+            "type": "input",
+            "inputs": [
+                {
+                    "name": "往世乐土-找门超时时间输入",
+                    "label": "分钟",
+                    "default": "3",
+                    "pipeline_type": "int",
+                    "verify": "^[1-9]\\d*$",
+                    "pattern_msg": "请输入大于 0 的整数"
+                }
+            ],
+            "pipeline_override": {
+                "乐土关内-找门超时配置": {
+                    "action": {
+                        "type": "Custom",
+                        "param": {
+                            "custom_action": "ElysianConfigure",
+                            "custom_action_param": {
+                                "gate_timeout_minutes": "{往世乐土-找门超时时间输入}"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "往世乐土-找门超时处理": {
+            "label": "找门超时处理",
+            "type": "select",
+            "default_case": "重新挑战本层",
+            "description": "找门超时后：重新挑战本层（次数耗尽后停止任务并保留现场），或直接结算并结束任务。",
+            "cases": [
+                {
+                    "name": "重新挑战本层",
+                    "pipeline_override": {
+                        "乐土关内-找门超时处理配置": {
+                            "action": {
+                                "type": "Custom",
+                                "param": {
+                                    "custom_action": "ElysianConfigure",
+                                    "custom_action_param": {
+                                        "gate_timeout_action": "retry"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "option": [
+                        "往世乐土-找门超时最大重试次数"
+                    ]
+                },
+                {
+                    "name": "直接结算并结束任务",
+                    "pipeline_override": {
+                        "乐土关内-找门超时处理配置": {
+                            "action": {
+                                "type": "Custom",
+                                "param": {
+                                    "custom_action": "ElysianConfigure",
+                                    "custom_action_param": {
+                                        "gate_timeout_action": "settle"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "往世乐土-找门超时最大重试次数": {
+            "label": "找门超时最大重试次数",
+            "description": "每层找门超时后最多重新挑战几次，0 表示不重试。",
+            "type": "input",
+            "inputs": [
+                {
+                    "name": "往世乐土-找门超时重试次数输入",
+                    "label": "次数",
+                    "default": "1",
+                    "pipeline_type": "int",
+                    "verify": "^\\d+$",
+                    "pattern_msg": "请输入非负整数"
+                }
+            ],
+            "pipeline_override": {
+                "乐土关内-找门超时重试配置": {
+                    "action": {
+                        "type": "Custom",
+                        "param": {
+                            "custom_action": "ElysianConfigure",
+                            "custom_action_param": {
+                                "gate_timeout_retries": "{往世乐土-找门超时重试次数输入}"
                             }
                         }
                     }
