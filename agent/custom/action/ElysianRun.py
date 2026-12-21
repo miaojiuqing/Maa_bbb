@@ -289,6 +289,7 @@ class ElysianRun(CustomAction):
                     self.shop_steps = 0
                     self.shop_passing = False
                     self.shop_miss = 0
+                    self.retry_floor_attempts = 0
                     self.battle_finished = False
                     self.active_hud_frames = 0
                     self.floor_since = time.monotonic()
@@ -963,10 +964,23 @@ class ElysianRun(CustomAction):
             self.phase("关闭奖励提示")
             return self.click_text("确定|确认", [300, 280, 700, 300])
         if "重新挑战本层" in text and "直接结算" in text:
-            if self.retry_floor_attempts >= 2:
-                raise RunHalt("同一首领层连续失败 2 次，已停止并保留现场")
+            if self.state.failure_action == "settle":
+                self.phase("战斗失败直接结算", "直接结算并返回主菜单")
+                detail = self.context.run_task("乐土关内-战斗失败-直接结算")
+                if detail and detail.status.succeeded:
+                    self.state.result = "已结算"
+                    self.checkpoint.unlink(missing_ok=True)
+                    raise RunHalt("战斗失败后已直接结算并返回主菜单")
+                raise RunHalt("直接结算后未能确认返回主菜单，已停止并保留现场")
+            if self.retry_floor_attempts >= self.state.max_retries:
+                raise RunHalt(
+                    f"本层战斗失败，已达到最大重试次数 {self.state.max_retries}，已停止并保留现场"
+                )
             self.retry_floor_attempts += 1
-            self.phase("重试失败楼层", f"第 {self.retry_floor_attempts} 次")
+            self.phase(
+                "重试失败楼层",
+                f"第 {self.retry_floor_attempts}/{self.state.max_retries} 次",
+            )
             if self.click_text("^重新挑战本层$", [700, 600, 300, 110], 1):
                 return True
             # OCR 合并按钮时使用 1280×720 逻辑坐标的按钮中心。
@@ -1175,6 +1189,9 @@ class ElysianRun(CustomAction):
             self.click(640, 650, 1)
             return
         if failed:
+            if self.frontend():
+                self.progress_at = time.monotonic()
+                return
             raise RunHalt("本层战斗失败，已停止并保留现场；未计作通关")
         if "选择刻印" in self.text and ("刻印" in self.text or "核心" in self.text):
             self.select_signet()
@@ -1362,6 +1379,8 @@ class ElysianRun(CustomAction):
             "gate_priority",
             "disabled_families",
             "shop_enabled",
+            "failure_action",
+            "max_retries",
         )
         settings = {key: params[key] for key in allowed if key in params}
         self.state = RunState(**settings)

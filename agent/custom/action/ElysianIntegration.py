@@ -85,6 +85,20 @@ def read_settings(context):
     result = {"role": character, "variant": variant,
               "shop_enabled": bool(setting(context, "乐土关内-商店配置").get("buy", False)),
               "exclusive_priority": [], "buff_priority": [], "gate_priority": []}
+    failure_action = setting(context, "乐土关内-战斗失败配置").get("failure_action", "retry")
+    if failure_action not in ("retry", "settle"):
+        raise ValueError("战斗失败处理设置无效")
+    max_retries = setting(context, "乐土关内-战斗重试配置").get("max_retries", 2)
+    if isinstance(max_retries, bool):
+        raise ValueError("最大重试次数设置无效")
+    try:
+        max_retries = int(max_retries)
+    except (TypeError, ValueError):
+        raise ValueError("最大重试次数设置无效")
+    if max_retries < 0:
+        raise ValueError("最大重试次数不能小于 0")
+    result["failure_action"] = failure_action
+    result["max_retries"] = max_retries
     disabled = setting(context, "乐土关内-禁用刻印配置").get("disabled", [])
     if not isinstance(disabled, list) or any(name not in DISABLABLE_FAMILIES for name in disabled):
         raise ValueError("禁用刻印设置无效")

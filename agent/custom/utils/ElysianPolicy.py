@@ -58,6 +58,8 @@ class RunState:
     gate_priority: list = field(default_factory=list)
     disabled_families: list = field(default_factory=list)
     shop_enabled: bool = True
+    failure_action: str = "retry"
+    max_retries: int = 2
     def has(self, name):
         key = compare_key(name)
         return bool(key) and any(key in compare_key(s) for s in self.acquired)
