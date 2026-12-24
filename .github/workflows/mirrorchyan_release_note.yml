@@ -7,7 +7,11 @@ on:
 
 jobs:
   mirrorchyan:
-    runs-on: macos-latest
+    # 原配置（跑 macOS 托管机）：
+    # runs-on: macos-latest
+    # 改为 ubuntu-latest：这里只是调 MirrorChyan 的更新说明接口，不需要 macOS；
+    # 同 mirrorchyan.yml 一起避开 macOS arm64 托管机容量不足、抢不到 runner 被迫取消的问题
+    runs-on: ubuntu-latest
 
     steps:
       - id: uploading

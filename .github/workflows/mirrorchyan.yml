@@ -11,7 +11,13 @@ on:
 
 jobs:
   mirrorchyan:
-    runs-on: macos-latest
+    # 原配置（跑 macOS 托管机）：
+    # runs-on: macos-latest
+    # 改为 ubuntu-latest：这个矩阵任务只做「下载 latest release 资产 → 调 MirrorChyan 上传」，
+    # 不需要 macOS；跑 macos-latest 会挤进容量紧张的 macOS arm64 托管机队列，
+    # 抢不到 runner 就整批被取消（2026-12-21 #152 即因此失败：15m 后报
+    # "The job was not acquired by Runner of type hosted even after multiple attempts"）
+    runs-on: ubuntu-latest
     if: ${{ github.repository_owner == 'miaojiuqing' }}
     strategy:
       fail-fast: false
