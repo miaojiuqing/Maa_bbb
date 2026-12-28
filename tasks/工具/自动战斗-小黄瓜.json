@@ -1,0 +1,111 @@
+{
+  "task": [
+    {
+      "name": "自动战斗（小黄瓜）",
+      "entry": "小黄瓜自动战斗-入口",
+      "controller": [
+        "桌面端"
+      ],
+      "group": [
+        "单独运行工具"
+      ],
+      "default_check": false,
+      "option": [
+        "薇塔单测-主C皮肤选择",
+        "薇塔单测-辅助勾选"
+      ],
+      "description": "超限空间自动战斗框架，暂只支持VT主C+3辅助角色，有想法的可以阅读Maa_bbb/docs/小黄瓜自动战斗/README.md进行角色json开发补充"
+    }
+  ],
+  "option": {
+    "薇塔单测-主C皮肤选择": {
+      "type": "select",
+      "label": "主C选择",
+      "default_case": "孑遗千星（9600）",
+      "cases": [
+        {
+          "name": "孑遗千星（9600）",
+          "pipeline_override": {
+            "薇塔单测-配队-主C": {
+              "action": {
+                "param": {
+                  "custom_action_param": {
+                    "main_role": "vita"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "孑遗千星",
+          "pipeline_override": {
+            "薇塔单测-配队-主C": {
+              "action": {
+                "param": {
+                  "custom_action_param": {
+                    "main_role": "vita_default"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "薇塔单测-辅助勾选": {
+      "type": "checkbox",
+      "label": "辅助选择",
+      "default_case": [
+        "月下誓约·予爱以心",
+        "时序之律者"
+      ],
+      "min_count": 2,
+      "max_count": 2,
+      "cases": [
+        {
+          "name": "月下誓约·予爱以心",
+          "pipeline_override": {
+            "薇塔单测-配队-辅助-lunar_vow": {
+              "action": {
+                "param": {
+                  "custom_action_param": {
+                    "selected": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "时序之律者",
+          "pipeline_override": {
+            "薇塔单测-配队-辅助-herrscher_of_time": {
+              "action": {
+                "param": {
+                  "custom_action_param": {
+                    "selected": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "逆命魔龙·降临！",
+          "pipeline_override": {
+            "薇塔单测-配队-辅助-dragon": {
+              "action": {
+                "param": {
+                  "custom_action_param": {
+                    "selected": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

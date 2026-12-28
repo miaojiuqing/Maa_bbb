@@ -1,0 +1,471 @@
+{
+  "schema": 1,
+  "role_id": "herrscher_of_time",
+  "character": "时序之律者",
+  "role": "辅助",
+  "status": "dev6_timing_estimate",
+  "support": {
+    "trigger": "confirmed_entry",
+    "requires": {
+      "front_confirmed": true
+    },
+    "steps": [
+      {
+        "action": "branch",
+        "label": "长按释放分支",
+        "input_mode": "hold",
+        "binding": "J",
+        "delay_after_entry_ms": 1000,
+        "hold_ms": 500,
+        "recovery_ms": 1200,
+        "timing_note": "保留用户最新角色配置中的时间值"
+      }
+    ],
+    "buff": null,
+    "return_to_main": null
+  },
+  "buff_rules": [
+    {
+      "id": "herrscher_of_time_stigmata",
+      "label": "时序·圣痕增益",
+      "duration_ms": 25000,
+      "eligible_teams": [
+        "影",
+        "共鸣",
+        "升变",
+        "天衍",
+        "无存"
+      ],
+      "required_loadout": null,
+      "start_or_refresh_on": [
+        "qte_hit",
+        "weapon_hit",
+        "branch_hit"
+      ],
+      "refresh_only_on": [
+        "ring_open",
+        "ring_surplus_entry"
+      ],
+      "status": "reference_pending_live",
+      "reference_events": [],
+      "note": "QTE、武器技、分支须命中，不以出招按键计时。",
+      "entry_estimate_delay_ms": 1000,
+      "entry_estimate_note": "确认上场后独立延迟，默认1000ms，未验证命中；不等同上场动作等待"
+    }
+  ],
+  "battle_model": {
+    "display_name": "时序",
+    "support_action": "support",
+    "weapon_trigger_action": "weapon_trigger",
+    "actions": {
+      "support": {
+        "steps": [
+          {
+            "op": "hold_attack",
+            "profile_ref": [
+              "support",
+              "steps",
+              0,
+              "hold_ms"
+            ]
+          },
+          {
+            "op": "wait",
+            "profile_ref": [
+              "support",
+              "steps",
+              0,
+              "recovery_ms"
+            ]
+          }
+        ],
+        "ultimate": false
+      },
+      "weapon_trigger": {
+        "steps": [
+          {
+            "op": "weapon",
+            "wait_ref": "weapon_recover_ms"
+          }
+        ],
+        "ultimate": false
+      },
+      "ultimate": {
+        "steps": [
+          {
+            "op": "ultimate",
+            "wait_ref": "ultimate_recover_ms"
+          }
+        ],
+        "ultimate": true
+      },
+      "knockup_3a": {
+        "steps": [
+          {
+            "op": "hold_attack",
+            "wait_ref": "knockup_3a_01_hold_attack_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "knockup_3a_02_wait_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "knockup_3a_03_hold_attack_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "knockup_3a_04_wait_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "knockup_3a_05_hold_attack_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "knockup_3a_06_wait_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "knockup_3a_07_hold_attack_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "knockup_3a_08_wait_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "knockup_3a_09_hold_attack_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "knockup_3a_10_wait_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "knockup_3a_11_hold_attack_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "knockup_3a_12_wait_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "knockup_3a_13_hold_attack_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "knockup_3a_14_wait_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "knockup_3a_15_hold_attack_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "knockup_3a_16_wait_ms"
+          }
+        ],
+        "ultimate": false,
+        "recording": "combo_20261226_180710_294923.json"
+      },
+      "four_a_branch": {
+        "steps": [
+          {
+            "op": "hold_attack",
+            "wait_ref": "four_a_branch_01_hold_attack_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "four_a_branch_02_wait_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "four_a_branch_03_hold_attack_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "four_a_branch_04_wait_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "four_a_branch_05_hold_attack_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "four_a_branch_06_wait_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "four_a_branch_07_hold_attack_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "four_a_branch_08_wait_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "four_a_branch_09_hold_attack_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "four_a_branch_10_wait_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "four_a_branch_11_hold_attack_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "four_a_branch_12_wait_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "four_a_branch_13_hold_attack_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "four_a_branch_14_wait_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "four_a_branch_15_hold_attack_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "four_a_branch_16_wait_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "four_a_branch_17_hold_attack_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "four_a_branch_18_wait_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "four_a_branch_19_hold_attack_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "four_a_branch_20_wait_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "four_a_branch_21_hold_attack_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "four_a_branch_22_wait_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "four_a_branch_23_hold_attack_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "four_a_branch_24_wait_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "four_a_branch_25_hold_attack_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "four_a_branch_26_wait_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "four_a_branch_27_hold_attack_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "four_a_branch_28_wait_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "four_a_branch_29_hold_attack_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "four_a_branch_30_wait_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "four_a_branch_31_hold_attack_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "four_a_branch_32_wait_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "four_a_branch_33_hold_attack_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "four_a_branch_34_wait_ms"
+          }
+        ],
+        "ultimate": false,
+        "recording": "combo_20261226_181031_602302.json"
+      }
+    },
+    "qte_triggers": [
+      "时空",
+      "武器",
+      "必杀"
+    ],
+    "trigger_partitions": {
+      "武器": [
+        {
+          "action": "weapon_trigger",
+          "priority": 3,
+          "when": {
+            "weapon": true
+          }
+        }
+      ],
+      "分支": [
+        {
+          "action": "support",
+          "priority": 1,
+          "when": {
+            "branch": true
+          }
+        },
+        {
+          "action": "four_a_branch",
+          "priority": 5,
+          "when": {}
+        }
+      ],
+      "必杀": [
+        {
+          "action": "ultimate",
+          "priority": 2,
+          "when": {
+            "ultimate": true
+          }
+        }
+      ],
+      "击飞": [
+        {
+          "action": "knockup_3a",
+          "priority": 4,
+          "when": {}
+        }
+      ]
+    },
+    "entry_priority_action": "support"
+  },
+  "timing": {
+    "weapon_recover_ms": 1200,
+    "ultimate_recover_ms": 2600,
+    "knockup_3a_01_hold_attack_ms": 92,
+    "knockup_3a_02_wait_ms": 208,
+    "knockup_3a_03_hold_attack_ms": 65,
+    "knockup_3a_04_wait_ms": 235,
+    "knockup_3a_05_hold_attack_ms": 78,
+    "knockup_3a_06_wait_ms": 231,
+    "knockup_3a_07_hold_attack_ms": 71,
+    "knockup_3a_08_wait_ms": 202,
+    "knockup_3a_09_hold_attack_ms": 55,
+    "knockup_3a_10_wait_ms": 158,
+    "knockup_3a_11_hold_attack_ms": 65,
+    "knockup_3a_12_wait_ms": 263,
+    "knockup_3a_13_hold_attack_ms": 61,
+    "knockup_3a_14_wait_ms": 121,
+    "knockup_3a_15_hold_attack_ms": 43,
+    "knockup_3a_16_wait_ms": 706,
+    "four_a_branch_01_hold_attack_ms": 72,
+    "four_a_branch_02_wait_ms": 178,
+    "four_a_branch_03_hold_attack_ms": 87,
+    "four_a_branch_04_wait_ms": 238,
+    "four_a_branch_05_hold_attack_ms": 72,
+    "four_a_branch_06_wait_ms": 136,
+    "four_a_branch_07_hold_attack_ms": 66,
+    "four_a_branch_08_wait_ms": 203,
+    "four_a_branch_09_hold_attack_ms": 65,
+    "four_a_branch_10_wait_ms": 129,
+    "four_a_branch_11_hold_attack_ms": 65,
+    "four_a_branch_12_wait_ms": 123,
+    "four_a_branch_13_hold_attack_ms": 61,
+    "four_a_branch_14_wait_ms": 154,
+    "four_a_branch_15_hold_attack_ms": 72,
+    "four_a_branch_16_wait_ms": 128,
+    "four_a_branch_17_hold_attack_ms": 67,
+    "four_a_branch_18_wait_ms": 126,
+    "four_a_branch_19_hold_attack_ms": 56,
+    "four_a_branch_20_wait_ms": 181,
+    "four_a_branch_21_hold_attack_ms": 61,
+    "four_a_branch_22_wait_ms": 132,
+    "four_a_branch_23_hold_attack_ms": 72,
+    "four_a_branch_24_wait_ms": 158,
+    "four_a_branch_25_hold_attack_ms": 51,
+    "four_a_branch_26_wait_ms": 132,
+    "four_a_branch_27_hold_attack_ms": 67,
+    "four_a_branch_28_wait_ms": 123,
+    "four_a_branch_29_hold_attack_ms": 39,
+    "four_a_branch_30_wait_ms": 185,
+    "four_a_branch_31_hold_attack_ms": 33,
+    "four_a_branch_32_wait_ms": 510,
+    "four_a_branch_33_hold_attack_ms": 1709,
+    "four_a_branch_34_wait_ms": 302
+  },
+  "primary_buff_id": "herrscher_of_time_stigmata",
+  "hud": {
+    "role_name": "时序之律者"
+  },
+  "vision": {
+    "identity": {
+      "avatar_template": "avatar_herrscher_of_time.png",
+      "front_templates": [
+        {
+          "file": "front_herrscher_of_time.png",
+          "form": null
+        }
+      ]
+    },
+    "scan_mode": "on_switch",
+    "skill_rules": {
+      "ultimate": {
+        "method": "white_template",
+        "file": "herrscher_of_time_ultimate.png",
+        "roi": [
+          1108,
+          472,
+          51,
+          49
+        ],
+        "threshold": 0.6,
+        "white_min": 190,
+        "white_fraction_min": 0.7
+      },
+      "weapon": {
+        "method": "white_template",
+        "file": "herrscher_of_time_weapon.png",
+        "roi": [
+          1094,
+          559,
+          51,
+          49
+        ],
+        "threshold": 0.6,
+        "white_min": 190,
+        "white_fraction_min": 0.7
+      },
+      "branch": {
+        "method": "color_all",
+        "roi": [
+          649,
+          640,
+          2,
+          2
+        ],
+        "white_min": 235
+      }
+    }
+  }
+}

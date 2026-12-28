@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "role_id": "vita",
+  "label": "孑遗千星（无皮肤）",
+  "note": "只覆盖灵识条识别;动作和时间共享孑遗千星.json。蓝色满条取自用户实机截图，消耗识别需验证。",
+  "replace": [
+    {
+      "path": [
+        "vision",
+        "skill_rules",
+        "branch"
+      ],
+      "value": {
+        "by_form": {
+          "zhen": {
+            "method": "template",
+            "file": "branch_blue_full_tail.png",
+            "roi": [
+              670,
+              633,
+              52,
+              17
+            ],
+            "masked": true,
+            "threshold": 0.65,
+            "probe_key": "branch_full",
+            "metric": {
+              "method": "color_columns_fraction",
+              "crop": [
+                12,
+                5,
+                30,
+                10
+              ],
+              "b_min": 160,
+              "g_min": 125,
+              "b_minus_r_min": 45,
+              "g_minus_r_min": 30,
+              "min_pixels_per_column": 3
+            },
+            "minimum": 0.77,
+            "metric_key": "tail_fill"
+          }
+        }
+      }
+    },
+    {
+      "path": [
+        "battle_model",
+        "weapon_branch_recovery"
+      ],
+      "value": {
+        "enabled": true,
+        "probe_after_release_ms": 500,
+        "probe_window_ms": 1000,
+        "recovery_ref": "weapon_branch_recover_ms",
+        "non_gold_roi": [
+          670,
+          633,
+          52,
+          17
+        ],
+        "non_gold_template": "branch_blue_rail_tip.png",
+        "non_gold_ncc_min": 0.8,
+        "non_gold_mean_rgb_diff_max": 20.0,
+        "non_gold_fraction_max": 0.1,
+        "action": "weapon_combo",
+        "forms": [
+          "zhen"
+        ],
+        "before_step_index": -2,
+        "wait_step_index": -1,
+        "before_state": "branch",
+        "before_probe": "branch_full",
+        "before_metric": "tail_fill",
+        "before_minimum": 0.77,
+        "non_gold_color": {
+          "method": "color_columns_fraction",
+          "crop": [
+            12,
+            5,
+            30,
+            10
+          ],
+          "b_min": 160,
+          "g_min": 125,
+          "b_minus_r_min": 45,
+          "g_minus_r_min": 30,
+          "min_pixels_per_column": 3
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "main_roles": {
+    "vita": "孑遗千星.json",
+    "vita_default": {
+      "role_id": "vita",
+      "profile": "孑遗千星.json",
+      "variant": "孑遗千星-无皮肤.json"
+    }
+  },
+  "support_roles": {
+    "lunar_vow": "月下誓约·予爱以心.json",
+    "herrscher_of_time": "时序之律者.json",
+    "dragon": "逆命魔龙·降临！.json"
+  },
+  "default_selection": {
+    "main_role": "vita",
+    "supports": [
+      "lunar_vow",
+      "herrscher_of_time"
+    ]
+  }
+}

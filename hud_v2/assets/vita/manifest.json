@@ -1,0 +1,22 @@
+{
+  "ring": "ring.png",
+  "ultimate1": "ultimate1.png",
+  "ultimate2": "ultimate2.png",
+  "weapon": "weapon.png",
+  "branch": "branch.png",
+  "ultimate_by_form": {
+    "子行": "ultimate1",
+    "震星": "ultimate2",
+    "zi": "ultimate1",
+    "zhen": "ultimate2"
+  },
+  "default_ultimate": "ultimate1",
+  "form_labels": {
+    "zi": "子行",
+    "zhen": "震星"
+  },
+  "ultimate_labels": {
+    "ultimate1": "一段必杀",
+    "ultimate2": "二段必杀"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "scan_ms": 150,
+  "identity_interval_ms": 650,
+  "fresh_ms": 850,
+  "identity_max_age_ms": 2200,
+  "confirm_timeout_ms": 2200,
+  "refresh_margin_ms": 3000,
+  "ring_guard_ms": 500,
+  "return_wait_ms": 650,
+  "notes": "dev6 持续闭环：动作阶段局部阻塞；目标身份持久化；已确认辅助上场后估算Buff，不强制打SP。",
+  "ring_confirm_timeout_ms": 3000,
+  "closed_loop": {
+    "switch_total_timeout_ms": 20000,
+    "switch_confirm_min_ms": 650,
+    "trigger_max_attempts": 2,
+    "note": "一次需切人总超时；每个补触发动作至多一次，尝试后刷新QTE；无动作直接普通切换。已确认非战斗暂停计时。"
+  }
+}

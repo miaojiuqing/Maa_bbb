@@ -1,0 +1,178 @@
+{
+  "schema": 2,
+  "avatar_rois": [
+    [
+      1198,
+      260,
+      21,
+      25
+    ],
+    [
+      1198,
+      358,
+      21,
+      25
+    ]
+  ],
+  "front_roi": [
+    1157,
+    604,
+    93,
+    93
+  ],
+  "ring_ready_roi": [
+    990,
+    571,
+    88,
+    91
+  ],
+  "avatar_threshold": 0.82,
+  "avatar_margin": 0.13,
+  "front_threshold": 0.76,
+  "front_margin": 0.1,
+  "ring_ready_threshold": 0.9,
+  "qte_nodes": {
+    "1": "小黄瓜测试-标定-1-共享-ready",
+    "2": "小黄瓜测试-标定-2-共享-ready"
+  },
+  "ring_ready_template": "ring_ready.png",
+  "notes": "仅通用槽位ROI/阈值、QTE节点、场景、共用开环满能量图标；各角色专属模板和识别规则在角色JSON。",
+  "qte_hybrid": {
+    "threshold": 0.7,
+    "consecutive_frames": 2,
+    "hold_ms": 3000
+  },
+  "closed_loop": {
+    "menu_templates": {
+      "pause_restart": {
+        "file": "pause_restart.png",
+        "roi": [
+          252,
+          635,
+          308,
+          55
+        ],
+        "threshold": 0.8
+      },
+      "pause_quit": {
+        "file": "pause_quit.png",
+        "roi": [
+          601,
+          635,
+          305,
+          55
+        ],
+        "threshold": 0.8
+      },
+      "pause_continue": {
+        "file": "pause_continue.png",
+        "roi": [
+          945,
+          635,
+          303,
+          55
+        ],
+        "threshold": 0.8
+      },
+      "rank_start": {
+        "file": "rank_start.png",
+        "roi": [
+          1016,
+          650,
+          230,
+          46
+        ],
+        "threshold": 0.8
+      },
+      "rank_tab": {
+        "file": "rank_tab.png",
+        "roi": [
+          42,
+          651,
+          138,
+          45
+        ],
+        "threshold": 0.8
+      },
+      "prepare_battle": {
+        "file": "prepare_battle.png",
+        "roi": [
+          980,
+          652,
+          246,
+          43
+        ],
+        "threshold": 0.8
+      },
+      "team_start": {
+        "file": "team_start.png",
+        "roi": [
+          1005,
+          651,
+          225,
+          43
+        ],
+        "threshold": 0.8
+      },
+      "team_preset": {
+        "file": "team_preset.png",
+        "roi": [
+          421,
+          101,
+          133,
+          29
+        ],
+        "threshold": 0.8
+      }
+    },
+    "menu_rules": [
+      {
+        "scene": "pause",
+        "templates": [
+          "pause_restart",
+          "pause_quit",
+          "pause_continue"
+        ],
+        "min_hits": 2
+      },
+      {
+        "scene": "prepare",
+        "templates": [
+          "prepare_battle"
+        ],
+        "min_hits": 1
+      },
+      {
+        "scene": "team",
+        "templates": [
+          "team_start",
+          "team_preset"
+        ],
+        "min_hits": 2
+      },
+      {
+        "scene": "rank",
+        "templates": [
+          "rank_start",
+          "rank_tab"
+        ],
+        "min_hits": 2
+      }
+    ],
+    "note": "场景识别保留原参数，技能识别按角色配置；辅助仅需切人且目标QTE不亮时识别。"
+  },
+  "qte_sample_rois": {
+    "1": [
+      1153,
+      234,
+      107,
+      100
+    ],
+    "2": [
+      1153,
+      336,
+      107,
+      100
+    ]
+  }
+}

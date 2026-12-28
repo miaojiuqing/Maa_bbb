@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "role_id": "lunar_vow",
+  "character": "月下誓约·予爱以心",
+  "role": "辅助",
+  "status": "dev6_timing_estimate",
+  "support": {
+    "trigger": "confirmed_entry",
+    "requires": {
+      "front_confirmed": true
+    },
+    "steps": [
+      {
+        "action": "ultimate",
+        "label": "释放必杀技",
+        "input_mode": "click",
+        "binding": "I",
+        "delay_after_entry_ms": 1000,
+        "hold_ms": null,
+        "recovery_ms": 2600,
+        "timing_note": "保留用户最新角色配置中的时间值"
+      }
+    ],
+    "buff": null,
+    "return_to_main": null
+  },
+  "buff_rules": [
+    {
+      "id": "lunar_vow_stigmata",
+      "label": "月下·圣痕增益",
+      "duration_ms": 25000,
+      "eligible_teams": [
+        "天衍",
+        "升变"
+      ],
+      "required_loadout": "star_key",
+      "start_or_refresh_on": [
+        "first_entry",
+        "qte_hit",
+        "ultimate_hit"
+      ],
+      "refresh_only_on": [
+        "ring_open"
+      ],
+      "status": "reference_pending_live",
+      "reference_events": [],
+      "note": "图示星之键配置；首次入场仅一场一次。",
+      "entry_estimate_delay_ms": 1000,
+      "entry_estimate_note": "确认上场后独立延迟，默认1000ms，未验证命中；不等同上场动作等待"
+    }
+  ],
+  "battle_model": {
+    "display_name": "月下",
+    "support_action": "support",
+    "weapon_trigger_action": "weapon_trigger",
+    "actions": {
+      "support": {
+        "steps": [
+          {
+            "op": "ultimate",
+            "profile_ref": [
+              "support",
+              "steps",
+              0,
+              "recovery_ms"
+            ]
+          }
+        ],
+        "ultimate": true
+      },
+      "weapon_trigger": {
+        "steps": [
+          {
+            "op": "weapon",
+            "wait_ref": "weapon_recover_ms"
+          }
+        ],
+        "ultimate": false
+      }
+    },
+    "qte_triggers": [
+      "时空",
+      "武器",
+      "分支"
+    ],
+    "trigger_partitions": {
+      "武器": [
+        {
+          "action": "weapon_trigger",
+          "priority": 2,
+          "when": {}
+        }
+      ],
+      "必杀": [
+        {
+          "action": "support",
+          "priority": 1,
+          "when": {
+            "ultimate": true
+          }
+        }
+      ],
+      "击飞": [
+        {
+          "action": "support",
+          "priority": 1,
+          "when": {
+            "ultimate": true
+          }
+        }
+      ]
+    },
+    "entry_priority_action": "support"
+  },
+  "timing": {
+    "weapon_recover_ms": 1200
+  },
+  "primary_buff_id": "lunar_vow_stigmata",
+  "hud": {
+    "role_name": "月下誓约\n·予爱以心"
+  },
+  "vision": {
+    "identity": {
+      "avatar_template": "avatar_lunar_vow.png",
+      "front_templates": [
+        {
+          "file": "front_lunar_vow.png",
+          "form": null
+        }
+      ]
+    },
+    "scan_mode": "on_switch",
+    "skill_rules": {
+      "ultimate": {
+        "method": "white_template",
+        "file": "lunar_vow_ultimate.png",
+        "roi": [
+          1108,
+          472,
+          51,
+          49
+        ],
+        "threshold": 0.6,
+        "white_min": 190,
+        "white_fraction_min": 0.7
+      },
+      "weapon": {
+        "method": "always"
+      }
+    }
+  }
+}

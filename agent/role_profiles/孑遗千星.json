@@ -1,0 +1,699 @@
+{
+  "schema": 1,
+  "character": "孑遗千星",
+  "role": "主站",
+  "vision": {
+    "identity": {
+      "avatar_template": "avatar_vita.png",
+      "front_templates": [
+        {
+          "file": "front_vita_zi.png",
+          "form": "zi"
+        },
+        {
+          "file": "front_vita_zhen.png",
+          "form": "zhen"
+        }
+      ]
+    },
+    "scan_mode": "continuous",
+    "forms": [
+      "zi",
+      "zhen"
+    ],
+    "form_detection": {
+      "margin": 0.1,
+      "rules": [
+        {
+          "form": "zi",
+          "node": "薇塔单测-zi_attack",
+          "probe_key": "zi_attack"
+        },
+        {
+          "form": "zhen",
+          "node": "薇塔单测-zhen_attack",
+          "probe_key": "zhen_attack"
+        }
+      ]
+    },
+    "undetected_skill_value": false,
+    "skill_rules": {
+      "ultimate": {
+        "by_form": {
+          "zi": {
+            "method": "maa_node",
+            "node": "薇塔单测-zi_ult",
+            "probe_key": "zi_ult",
+            "metric": {
+              "method": "warm_fraction",
+              "r_min": 170,
+              "g_min": 85,
+              "r_minus_b_min": 30,
+              "red_ge_green": true
+            },
+            "minimum": 0.25,
+            "metric_key": "brightness"
+          },
+          "zhen": {
+            "method": "maa_node",
+            "node": "薇塔单测-zhen_ult",
+            "probe_key": "zhen_ult",
+            "metric": {
+              "method": "warm_fraction",
+              "r_min": 170,
+              "g_min": 85,
+              "r_minus_b_min": 30,
+              "red_ge_green": true
+            },
+            "minimum": 0.25,
+            "metric_key": "brightness"
+          }
+        }
+      },
+      "weapon": {
+        "by_form": {
+          "zi": {
+            "method": "maa_node",
+            "node": "薇塔单测-zi_weapon",
+            "probe_key": "zi_weapon",
+            "metric": {
+              "method": "neutral_white_fraction",
+              "channel_min_exclusive": 154,
+              "spread_max_exclusive": 71
+            },
+            "minimum": 0.13,
+            "metric_key": "brightness"
+          },
+          "zhen": {
+            "method": "maa_node",
+            "node": "薇塔单测-zhen_weapon",
+            "probe_key": "zhen_weapon",
+            "metric": {
+              "method": "neutral_white_fraction",
+              "channel_min_exclusive": 154,
+              "spread_max_exclusive": 71
+            },
+            "minimum": 0.13,
+            "metric_key": "brightness"
+          }
+        }
+      },
+      "branch": {
+        "by_form": {
+          "zhen": {
+            "method": "maa_node",
+            "node": "薇塔单测-branch_full",
+            "probe_key": "branch_full",
+            "metric": {
+              "method": "color_columns_fraction",
+              "crop": [
+                18,
+                3,
+                30,
+                10
+              ],
+              "r_min": 155,
+              "g_min": 105,
+              "r_minus_b_min": 45,
+              "g_minus_b_min": 22,
+              "min_pixels_per_column": 3,
+              "box_size": [
+                52,
+                17
+              ]
+            },
+            "minimum": 0.77,
+            "metric_key": "tail_fill"
+          }
+        }
+      }
+    },
+    "ring_special_ultimate": {
+      "template": "ring_special_ult.png",
+      "roi": [
+        1089,
+        454,
+        87,
+        87
+      ],
+      "threshold": 0.82,
+      "metric": {
+        "method": "warm_fraction",
+        "r_min": 170,
+        "g_min": 85,
+        "r_minus_b_min": 30,
+        "red_ge_green": true
+      },
+      "ready_fraction_min": 0.1
+    }
+  },
+  "ring": {
+    "duration_ms": 31200,
+    "finish_window_ms": 1000,
+    "ring_ultimate_recover_ms": 5250,
+    "open_recover_ms": 6261,
+    "ultimate_ends_ring": true,
+    "finish_requires_special_ultimate": true,
+    "require_final_ultimate": true
+  },
+  "timing": {
+    "enhanced_recover_ms": 850,
+    "branch_hold_ms": 650,
+    "branch_recover_ms": 2450,
+    "ult_1_recover_ms": 1650,
+    "ult_2_recover_ms": 5250,
+    "normal_combo_gap_by_form_ms": {
+      "zi": [
+        400,
+        690,
+        910
+      ],
+      "zhen": [
+        280,
+        280,
+        280,
+        280,
+        280,
+        280,
+        280,
+        280
+      ]
+    },
+    "weapon_join_half_ms": 260,
+    "weapon_attack_gap_ms": 310,
+    "weapon_last_hold_first_ms": 700,
+    "weapon_last_hold_gap_ms": 170,
+    "weapon_last_hold_second_ms": 970,
+    "normal_last_hold_ms": 650,
+    "normal_last_recover_ms": 20,
+    "weapon_branch_recover_ms": 3050,
+    "ring_entry_post_detect_ms": 650,
+    "ring_open_aaa_01_attack_ms": 310,
+    "ring_open_aaa_02_attack_ms": 1060,
+    "ring_open_aaa_03_attack_ms": 310,
+    "ring_open_aaa_04_attack_ms": 1139,
+    "ring_open_aaa_05_attack_ms": 310,
+    "ring_open_aaa_06_attack_ms": 4820,
+    "ring_weapon1_01_weapon_ms": 260,
+    "ring_weapon1_02_weapon_ms": 260,
+    "ring_weapon1_03_attack_ms": 310,
+    "ring_weapon1_04_attack_ms": 310,
+    "ring_weapon1_05_attack_ms": 310,
+    "ring_weapon1_06_attack_ms": 310,
+    "ring_weapon1_07_hold_attack_ms": 700,
+    "ring_weapon1_08_wait_ms": 170,
+    "ring_weapon1_09_hold_attack_ms": 970,
+    "ring_weapon1_10_wait_ms": 850,
+    "ring_between_weapons_01_wait_ms": 1000,
+    "ring_weapon2_01_weapon_ms": 260,
+    "ring_weapon2_02_weapon_ms": 260,
+    "ring_weapon2_03_attack_ms": 310,
+    "ring_weapon2_04_attack_ms": 310,
+    "ring_weapon2_05_attack_ms": 310,
+    "ring_weapon2_06_attack_ms": 310,
+    "ring_weapon2_07_hold_attack_ms": 700,
+    "ring_weapon2_08_wait_ms": 170,
+    "ring_weapon2_09_hold_attack_ms": 970,
+    "ring_weapon2_10_wait_ms": 400,
+    "ring_end_aaa_01_attack_ms": 310,
+    "ring_end_aaa_02_attack_ms": 310,
+    "ring_end_aaa_03_attack_ms": 310,
+    "ring_end_aaa_04_attack_ms": 310,
+    "ring_end_aaa_05_attack_ms": 310,
+    "ring_end_aaa_06_attack_ms": 310,
+    "ring_end_aaa_07_attack_ms": 310,
+    "ring_end_aaa_08_attack_ms": 310,
+    "ring_end_aaa_09_hold_attack_ms": 650,
+    "ring_end_aaa_10_wait_ms": 1700,
+    "ring_finish_01_ultimate_ms": 5250
+  },
+  "timing_revision": "dev6 / 2026-12-27 实机稳定版清理",
+  "role_id": "vita",
+  "battle_model": {
+    "display_name": "薇塔",
+    "priority_rules": [
+      {
+        "action": "ult_1",
+        "when": {
+          "form": "zi",
+          "ultimate": true
+        }
+      },
+      {
+        "action": "ult_2",
+        "when": {
+          "form": "zhen",
+          "ultimate": true
+        }
+      },
+      {
+        "action": "branch",
+        "when": {
+          "form": "zhen",
+          "branch": true
+        }
+      },
+      {
+        "action": "weapon_combo",
+        "when": {
+          "weapon": true
+        }
+      },
+      {
+        "action": "normal_combo",
+        "when": {
+          "form": "zi"
+        }
+      },
+      {
+        "action": "normal_combo",
+        "when": {
+          "form": "zhen"
+        }
+      }
+    ],
+    "actions": {
+      "ult_1": {
+        "steps": [
+          {
+            "op": "ultimate",
+            "wait_ref": "ult_1_recover_ms"
+          }
+        ],
+        "ultimate": true
+      },
+      "ult_2": {
+        "steps": [
+          {
+            "op": "ultimate",
+            "wait_ref": "ult_2_recover_ms"
+          }
+        ],
+        "ultimate": true
+      },
+      "branch": {
+        "steps": [
+          {
+            "op": "hold_attack",
+            "wait_ref": "branch_hold_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "branch_recover_ms"
+          }
+        ],
+        "ultimate": false
+      },
+      "weapon_combo": {
+        "steps": [
+          {
+            "op": "weapon",
+            "wait_ref": "weapon_join_half_ms"
+          },
+          {
+            "op": "weapon",
+            "wait_ref": "weapon_join_half_ms"
+          },
+          {
+            "op": "attack",
+            "wait_ref": "weapon_attack_gap_ms"
+          },
+          {
+            "op": "attack",
+            "wait_ref": "weapon_attack_gap_ms"
+          },
+          {
+            "op": "attack",
+            "wait_ref": "weapon_attack_gap_ms"
+          },
+          {
+            "op": "attack",
+            "wait_ref": "weapon_attack_gap_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "weapon_last_hold_first_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "weapon_last_hold_gap_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "weapon_last_hold_second_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "enhanced_recover_ms"
+          }
+        ],
+        "ultimate": false
+      },
+      "normal_combo": {
+        "steps": [
+          {
+            "op": "attack",
+            "repeat_intervals_ref": "normal_combo_gap_by_form_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "normal_last_hold_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "normal_last_recover_ms"
+          }
+        ],
+        "ultimate": false
+      },
+      "ring_finish": {
+        "steps": [
+          {
+            "op": "ultimate",
+            "profile_ref": [
+              "ring",
+              "ring_ultimate_recover_ms"
+            ]
+          }
+        ],
+        "ultimate": true
+      },
+      "ring_rotation": {
+        "steps": [
+          {
+            "op": "ring",
+            "wait_ref": "ring_entry_post_detect_ms"
+          },
+          {
+            "op": "attack",
+            "wait_ref": "ring_open_aaa_01_attack_ms"
+          },
+          {
+            "op": "attack",
+            "wait_ref": "ring_open_aaa_02_attack_ms"
+          },
+          {
+            "op": "attack",
+            "wait_ref": "ring_open_aaa_03_attack_ms"
+          },
+          {
+            "op": "attack",
+            "wait_ref": "ring_open_aaa_04_attack_ms"
+          },
+          {
+            "op": "attack",
+            "wait_ref": "ring_open_aaa_05_attack_ms"
+          },
+          {
+            "op": "attack",
+            "wait_ref": "ring_open_aaa_06_attack_ms"
+          },
+          {
+            "op": "weapon",
+            "wait_ref": "ring_weapon1_01_weapon_ms"
+          },
+          {
+            "op": "weapon",
+            "wait_ref": "ring_weapon1_02_weapon_ms"
+          },
+          {
+            "op": "attack",
+            "wait_ref": "ring_weapon1_03_attack_ms"
+          },
+          {
+            "op": "attack",
+            "wait_ref": "ring_weapon1_04_attack_ms"
+          },
+          {
+            "op": "attack",
+            "wait_ref": "ring_weapon1_05_attack_ms"
+          },
+          {
+            "op": "attack",
+            "wait_ref": "ring_weapon1_06_attack_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "ring_weapon1_07_hold_attack_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "ring_weapon1_08_wait_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "ring_weapon1_09_hold_attack_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "ring_weapon1_10_wait_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "ring_between_weapons_01_wait_ms"
+          },
+          {
+            "op": "weapon",
+            "wait_ref": "ring_weapon2_01_weapon_ms"
+          },
+          {
+            "op": "weapon",
+            "wait_ref": "ring_weapon2_02_weapon_ms"
+          },
+          {
+            "op": "attack",
+            "wait_ref": "ring_weapon2_03_attack_ms"
+          },
+          {
+            "op": "attack",
+            "wait_ref": "ring_weapon2_04_attack_ms"
+          },
+          {
+            "op": "attack",
+            "wait_ref": "ring_weapon2_05_attack_ms"
+          },
+          {
+            "op": "attack",
+            "wait_ref": "ring_weapon2_06_attack_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "ring_weapon2_07_hold_attack_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "ring_weapon2_08_wait_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "ring_weapon2_09_hold_attack_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "ring_weapon2_10_wait_ms"
+          },
+          {
+            "op": "attack",
+            "wait_ref": "ring_end_aaa_01_attack_ms"
+          },
+          {
+            "op": "attack",
+            "wait_ref": "ring_end_aaa_02_attack_ms"
+          },
+          {
+            "op": "attack",
+            "wait_ref": "ring_end_aaa_03_attack_ms"
+          },
+          {
+            "op": "attack",
+            "wait_ref": "ring_end_aaa_04_attack_ms"
+          },
+          {
+            "op": "attack",
+            "wait_ref": "ring_end_aaa_05_attack_ms"
+          },
+          {
+            "op": "attack",
+            "wait_ref": "ring_end_aaa_06_attack_ms"
+          },
+          {
+            "op": "attack",
+            "wait_ref": "ring_end_aaa_07_attack_ms"
+          },
+          {
+            "op": "attack",
+            "wait_ref": "ring_end_aaa_08_attack_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "ring_end_aaa_09_hold_attack_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "ring_end_aaa_10_wait_ms"
+          },
+          {
+            "op": "ultimate",
+            "wait_ref": "ring_finish_01_ultimate_ms"
+          }
+        ],
+        "ultimate": true,
+        "note": "星环专用完整动作块；L之后视觉同步，其他间隔独立且继承dev6最新配置。"
+      }
+    },
+    "ring_open_action": "ring_rotation",
+    "ring_finish_action": "ring_finish",
+    "before_ring_open": [
+      "ult_1"
+    ],
+    "ring_fixed_actions": [
+      "ring_rotation"
+    ],
+    "ring_fixed_form": "zhen",
+    "weapon_branch_recovery": {
+      "enabled": true,
+      "probe_after_release_ms": 500,
+      "probe_window_ms": 1000,
+      "recovery_ref": "weapon_branch_recover_ms",
+      "non_gold_roi": [
+        670,
+        633,
+        52,
+        17
+      ],
+      "non_gold_template": "branch_nongold_tail.png",
+      "non_gold_ncc_min": 0.9,
+      "non_gold_mean_rgb_diff_max": 20.0,
+      "non_gold_fraction_max": 0.1,
+      "action": "weapon_combo",
+      "forms": [
+        "zhen"
+      ],
+      "before_step_index": -2,
+      "wait_step_index": -1,
+      "before_state": "branch",
+      "before_probe": "branch_full",
+      "before_metric": "tail_fill",
+      "before_minimum": 0.77,
+      "non_gold_color": {
+        "method": "color_columns_fraction",
+        "crop": [
+          18,
+          3,
+          30,
+          10
+        ],
+        "r_min": 155,
+        "g_min": 105,
+        "r_minus_b_min": 45,
+        "g_minus_b_min": 22,
+        "min_pixels_per_column": 3
+      }
+    },
+    "qte_triggers": [
+      "时空",
+      "武器",
+      "击飞"
+    ],
+    "trigger_partitions": {
+      "武器": [
+        {
+          "action": "weapon_combo",
+          "priority": 3,
+          "when": {
+            "weapon": true
+          }
+        }
+      ],
+      "分支": [
+        {
+          "action": "branch",
+          "priority": 1,
+          "when": {
+            "form": "zhen",
+            "branch": true
+          }
+        }
+      ],
+      "必杀": [
+        {
+          "action": "ult_1",
+          "priority": 2,
+          "when": {
+            "form": "zi",
+            "ultimate": true
+          }
+        },
+        {
+          "action": "ult_2",
+          "priority": 2,
+          "when": {
+            "form": "zhen",
+            "ultimate": true
+          }
+        }
+      ],
+      "时空": [
+        {
+          "action": "branch",
+          "priority": 1,
+          "when": {
+            "form": "zhen",
+            "branch": true
+          }
+        },
+        {
+          "action": "ult_1",
+          "priority": 2,
+          "when": {
+            "form": "zi",
+            "ultimate": true
+          }
+        },
+        {
+          "action": "ult_2",
+          "priority": 2,
+          "when": {
+            "form": "zhen",
+            "ultimate": true
+          }
+        }
+      ]
+    },
+    "normal_fallback_action": "normal_combo",
+    "ring_entry_sync": {
+      "enabled": true,
+      "template": "ring_entry_vita.png",
+      "roi": [
+        1117,
+        576,
+        68,
+        68
+      ],
+      "search_radius_px": 2,
+      "threshold": 0.8,
+      "white_min": 210,
+      "white_fraction_min": 0.75,
+      "timeout_ms": 10000,
+      "note": "L投递成功之后的新帧识别专用平A图标；不要求普通J头像可见；识别后等待 ring_entry_post_detect_ms。",
+      "method": "shifted_white_template"
+    }
+  },
+  "hud": {
+    "forms": {
+      "zi": "子行",
+      "zhen": "震星"
+    },
+    "ultimate_assets": {
+      "zi": "ultimate1",
+      "zhen": "ultimate2"
+    },
+    "default_ultimate_asset": "ultimate1",
+    "ultimate_labels": {
+      "zi": "一段必杀",
+      "zhen": "二段必杀"
+    },
+    "branch_ready_label": "灵识满",
+    "branch_not_ready_label": "未满"
+  }
+}

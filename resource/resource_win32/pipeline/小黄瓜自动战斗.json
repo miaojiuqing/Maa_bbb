@@ -1,0 +1,395 @@
+{
+  "薇塔单测-zi_attack": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [
+          1157,
+          604,
+          93,
+          93
+        ],
+        "template": [
+          "cucumber-battle/vita/zi_attack.png"
+        ],
+        "threshold": [
+          0.76
+        ],
+        "green_mask": true,
+        "method": 5,
+        "order_by": "Score"
+      }
+    }
+  },
+  "薇塔单测-zhen_attack": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [
+          1157,
+          604,
+          93,
+          93
+        ],
+        "template": [
+          "cucumber-battle/vita/zhen_attack.png"
+        ],
+        "threshold": [
+          0.76
+        ],
+        "green_mask": true,
+        "method": 5,
+        "order_by": "Score"
+      }
+    }
+  },
+  "薇塔单测-zi_ult": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [
+          1089,
+          454,
+          87,
+          87
+        ],
+        "template": [
+          "cucumber-battle/vita/zi_ult.png"
+        ],
+        "threshold": [
+          0.76
+        ],
+        "green_mask": true,
+        "method": 5,
+        "order_by": "Score"
+      }
+    }
+  },
+  "薇塔单测-zhen_ult": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [
+          1089,
+          454,
+          87,
+          87
+        ],
+        "template": [
+          "cucumber-battle/vita/zhen_ult.png"
+        ],
+        "threshold": [
+          0.76
+        ],
+        "green_mask": true,
+        "method": 5,
+        "order_by": "Score"
+      }
+    }
+  },
+  "薇塔单测-zi_weapon": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [
+          1079,
+          541,
+          83,
+          83
+        ],
+        "template": [
+          "cucumber-battle/vita/zi_weapon.png"
+        ],
+        "threshold": [
+          0.76
+        ],
+        "green_mask": true,
+        "method": 5,
+        "order_by": "Score"
+      }
+    }
+  },
+  "薇塔单测-zhen_weapon": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [
+          1079,
+          541,
+          83,
+          83
+        ],
+        "template": [
+          "cucumber-battle/vita/zhen_weapon.png"
+        ],
+        "threshold": [
+          0.76
+        ],
+        "green_mask": true,
+        "method": 5,
+        "order_by": "Score"
+      }
+    }
+  },
+  "薇塔单测-branch_full": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [
+          660,
+          622,
+          74,
+          39
+        ],
+        "template": [
+          "cucumber-battle/vita/branch_gold_tail.png"
+        ],
+        "threshold": [
+          0.71
+        ],
+        "green_mask": false,
+        "method": 5,
+        "order_by": "Score"
+      }
+    }
+  },
+  "薇塔单测-攻击": {
+    "action": {
+      "type": "ClickKey",
+      "param": {
+        "key": 74
+      }
+    },
+    "pre_delay": 0,
+    "post_delay": 0,
+    "repeat": 1,
+    "next": []
+  },
+  "薇塔单测-武器": {
+    "action": {
+      "type": "ClickKey",
+      "param": {
+        "key": 85
+      }
+    },
+    "pre_delay": 0,
+    "post_delay": 0,
+    "repeat": 1,
+    "next": []
+  },
+  "薇塔单测-必杀": {
+    "action": {
+      "type": "ClickKey",
+      "param": {
+        "key": 73
+      }
+    },
+    "pre_delay": 0,
+    "post_delay": 0,
+    "repeat": 1,
+    "next": []
+  },
+  "薇塔单测-按住攻击": {
+    "action": {
+      "type": "KeyDown",
+      "param": {
+        "key": 74
+      }
+    },
+    "pre_delay": 0,
+    "post_delay": 0,
+    "repeat": 1,
+    "next": []
+  },
+  "薇塔单测-松开攻击": {
+    "action": {
+      "type": "KeyUp",
+      "param": {
+        "key": 74
+      }
+    },
+    "pre_delay": 0,
+    "post_delay": 0,
+    "repeat": 1,
+    "next": []
+  },
+  "薇塔单测-三角色-切1": {
+    "action": {
+      "type": "ClickKey",
+      "param": {
+        "key": 49
+      }
+    },
+    "pre_delay": 0,
+    "post_delay": 0,
+    "repeat": 1,
+    "next": []
+  },
+  "薇塔单测-三角色-切2": {
+    "action": {
+      "type": "ClickKey",
+      "param": {
+        "key": 50
+      }
+    },
+    "pre_delay": 0,
+    "post_delay": 0,
+    "repeat": 1,
+    "next": []
+  },
+  "薇塔单测-开环": {
+    "action": {
+      "type": "ClickKey",
+      "param": {
+        "key": 76
+      }
+    },
+    "pre_delay": 0,
+    "post_delay": 0,
+    "repeat": 1,
+    "next": []
+  },
+  "薇塔单测-配队-主C": {
+    "recognition": "DirectHit",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "CucumberAutoBattle",
+        "custom_action_param": {
+          "main_role": "vita"
+        }
+      }
+    },
+    "next": []
+  },
+  "薇塔单测-配队-辅助-lunar_vow": {
+    "recognition": "DirectHit",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "CucumberAutoBattle",
+        "custom_action_param": {
+          "selected": false
+        }
+      }
+    },
+    "next": []
+  },
+  "薇塔单测-配队-辅助-herrscher_of_time": {
+    "recognition": "DirectHit",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "CucumberAutoBattle",
+        "custom_action_param": {
+          "selected": false
+        }
+      }
+    },
+    "next": []
+  },
+  "薇塔单测-配队-辅助-dragon": {
+    "recognition": "DirectHit",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "CucumberAutoBattle",
+        "custom_action_param": {
+          "selected": false
+        }
+      }
+    },
+    "next": []
+  },
+  "小黄瓜自动战斗-入口": {
+    "recognition": "DirectHit",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "CucumberAutoBattle",
+        "custom_action_param": {}
+      }
+    },
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": []
+  },
+  "小黄瓜测试-标定-1-共享-ready": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [
+          1178,
+          274,
+          15,
+          32
+        ],
+        "template": [
+          "cucumber-battle/qte/003_00-00-13.472_x1180_y277_8x25.png",
+          "cucumber-battle/qte/004_00-00-16.066_x1180_y277_8x25.png",
+          "cucumber-battle/qte/005_00-00-10.237_x1180_y277_8x25.png",
+          "cucumber-battle/qte/005_00-00-23.240_x1180_y277_8x25.png",
+          "cucumber-battle/qte/006_00-00-11.691_x1180_y277_8x25.png",
+          "cucumber-battle/qte/006_00-00-24.694_x1180_y277_8x25.png",
+          "cucumber-battle/qte/007_00-00-13.400_x1180_y277_8x25.png",
+          "cucumber-battle/qte/012_00-00-25.094_x1180_y277_8x25.png",
+          "cucumber-battle/qte/013_00-00-26.348_x1180_y277_8x25.png",
+          "cucumber-battle/qte/019_00-00-31.984_x1180_y277_8x25.png"
+        ],
+        "threshold": [
+          0.7,
+          0.7,
+          0.7,
+          0.7,
+          0.7,
+          0.7,
+          0.7,
+          0.7,
+          0.7,
+          0.7
+        ],
+        "green_mask": true,
+        "method": 5
+      }
+    }
+  },
+  "小黄瓜测试-标定-2-共享-ready": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [
+          1180,
+          372,
+          15,
+          32
+        ],
+        "template": [
+          "cucumber-battle/qte/003_00-00-13.472_x1180_y277_8x25.png",
+          "cucumber-battle/qte/004_00-00-16.066_x1180_y277_8x25.png",
+          "cucumber-battle/qte/005_00-00-10.237_x1180_y277_8x25.png",
+          "cucumber-battle/qte/005_00-00-23.240_x1180_y277_8x25.png",
+          "cucumber-battle/qte/006_00-00-11.691_x1180_y277_8x25.png",
+          "cucumber-battle/qte/006_00-00-24.694_x1180_y277_8x25.png",
+          "cucumber-battle/qte/007_00-00-13.400_x1180_y277_8x25.png",
+          "cucumber-battle/qte/012_00-00-25.094_x1180_y277_8x25.png",
+          "cucumber-battle/qte/013_00-00-26.348_x1180_y277_8x25.png",
+          "cucumber-battle/qte/019_00-00-31.984_x1180_y277_8x25.png"
+        ],
+        "threshold": [
+          0.7,
+          0.7,
+          0.7,
+          0.7,
+          0.7,
+          0.7,
+          0.7,
+          0.7,
+          0.7,
+          0.7
+        ],
+        "green_mask": true,
+        "method": 5
+      }
+    }
+  }
+}

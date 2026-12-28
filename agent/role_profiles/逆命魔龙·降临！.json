@@ -1,0 +1,249 @@
+{
+  "schema": 1,
+  "role_id": "dragon",
+  "character": "逆命魔龙·降临！",
+  "role": "辅助",
+  "status": "dev6_timing_estimate",
+  "support": {
+    "trigger": "confirmed_entry",
+    "requires": {
+      "front_confirmed": true
+    },
+    "steps": [
+      {
+        "action": "support",
+        "label": "武器技→必杀技",
+        "delay_after_entry_ms": 1000
+      }
+    ],
+    "buff": null,
+    "return_to_main": null
+  },
+  "buff_rules": [
+    {
+      "id": "dragon_stigmata",
+      "label": "魔龙·圣痕增益",
+      "duration_ms": 25000,
+      "eligible_teams": [
+        "无存",
+        "升变",
+        "天衍"
+      ],
+      "start_or_refresh_on": [
+        "ultimate_release"
+      ],
+      "refresh_only_on": [
+        "ring_open"
+      ],
+      "entry_estimate_delay_ms": 1000,
+      "status": "reference_pending_live",
+      "note": "2026-12-21攻略记录：释放必杀25秒；开环刷新按用户确认配置；入场延时为软件估算。"
+    }
+  ],
+  "primary_buff_id": "dragon_stigmata",
+  "battle_model": {
+    "display_name": "逆命魔龙",
+    "support_action": "support",
+    "entry_priority_action": "support",
+    "weapon_trigger_action": "weapon_trigger",
+    "qte_triggers": [
+      "时空",
+      "武器",
+      "必杀"
+    ],
+    "actions": {
+      "weapon_trigger": {
+        "steps": [
+          {
+            "op": "weapon",
+            "wait_ref": "weapon_to_ultimate_ms"
+          }
+        ],
+        "ultimate": false
+      },
+      "ultimate": {
+        "steps": [
+          {
+            "op": "ultimate",
+            "wait_ref": "ultimate_recover_ms"
+          }
+        ],
+        "ultimate": true
+      },
+      "normal_weapon_ultimate": {
+        "steps": [
+          {
+            "op": "hold_attack",
+            "wait_ref": "normal_weapon_ultimate_01_j_hold_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "normal_weapon_ultimate_01_j_gap_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "normal_weapon_ultimate_02_j_hold_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "normal_weapon_ultimate_02_j_gap_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "normal_weapon_ultimate_03_j_hold_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "normal_weapon_ultimate_03_j_gap_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "normal_weapon_ultimate_04_j_hold_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "normal_weapon_ultimate_04_j_gap_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "normal_weapon_ultimate_05_j_hold_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "normal_weapon_ultimate_05_j_gap_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "normal_weapon_ultimate_06_j_hold_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "normal_weapon_ultimate_06_j_gap_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "normal_weapon_ultimate_07_j_hold_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "normal_weapon_ultimate_07_j_gap_ms"
+          },
+          {
+            "op": "hold_attack",
+            "wait_ref": "normal_weapon_ultimate_08_j_hold_ms"
+          },
+          {
+            "op": "wait",
+            "wait_ref": "normal_weapon_ultimate_08_j_gap_ms"
+          },
+          {
+            "op": "weapon",
+            "wait_ref": "weapon_to_ultimate_ms"
+          },
+          {
+            "op": "ultimate",
+            "wait_ref": "ultimate_recover_ms"
+          }
+        ],
+        "ultimate": true
+      },
+      "support": {
+        "steps": [
+          {
+            "op": "weapon",
+            "wait_ref": "weapon_to_ultimate_ms"
+          },
+          {
+            "op": "ultimate",
+            "wait_ref": "ultimate_recover_ms"
+          }
+        ],
+        "ultimate": true
+      }
+    },
+    "trigger_partitions": {
+      "武器": [
+        {
+          "action": "weapon_trigger",
+          "priority": 2,
+          "when": {}
+        }
+      ],
+      "必杀": [
+        {
+          "action": "ultimate",
+          "priority": 1,
+          "when": {
+            "ultimate": true
+          }
+        },
+        {
+          "action": "normal_weapon_ultimate",
+          "priority": 3,
+          "when": {}
+        }
+      ],
+      "时空": [
+        {
+          "action": "normal_weapon_ultimate",
+          "priority": 3,
+          "when": {}
+        }
+      ],
+      "击飞": []
+    }
+  },
+  "timing": {
+    "normal_weapon_ultimate_01_j_hold_ms": 51,
+    "normal_weapon_ultimate_01_j_gap_ms": 251,
+    "normal_weapon_ultimate_02_j_hold_ms": 133,
+    "normal_weapon_ultimate_02_j_gap_ms": 271,
+    "normal_weapon_ultimate_03_j_hold_ms": 111,
+    "normal_weapon_ultimate_03_j_gap_ms": 245,
+    "normal_weapon_ultimate_04_j_hold_ms": 112,
+    "normal_weapon_ultimate_04_j_gap_ms": 315,
+    "normal_weapon_ultimate_05_j_hold_ms": 117,
+    "normal_weapon_ultimate_05_j_gap_ms": 154,
+    "normal_weapon_ultimate_06_j_hold_ms": 89,
+    "normal_weapon_ultimate_06_j_gap_ms": 365,
+    "normal_weapon_ultimate_07_j_hold_ms": 89,
+    "normal_weapon_ultimate_07_j_gap_ms": 245,
+    "normal_weapon_ultimate_08_j_hold_ms": 134,
+    "normal_weapon_ultimate_08_j_gap_ms": 383,
+    "weapon_to_ultimate_ms": 1395,
+    "ultimate_recover_ms": 3124
+  },
+  "hud": {
+    "role_name": "逆命魔龙\n·降临！"
+  },
+  "vision": {
+    "identity": {
+      "avatar_template": "avatar_dragon.png",
+      "front_templates": [
+        {
+          "file": "front_dragon.png",
+          "form": null
+        }
+      ]
+    },
+    "scan_mode": "on_switch",
+    "skill_rules": {
+      "weapon": {
+        "method": "always"
+      },
+      "ultimate": {
+        "method": "white_template",
+        "file": "dragon_ultimate.png",
+        "roi": [
+          1108,
+          472,
+          51,
+          49
+        ],
+        "threshold": 0.6,
+        "white_min": 190,
+        "white_fraction_min": 0.7
+      }
+    }
+  }
+}
