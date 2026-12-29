@@ -11,7 +11,13 @@ on:
 
 jobs:
   mirrorchyan:
-    runs-on: macos-latest
+    # 原配置（跑 macOS 托管机）：
+    # runs-on: macos-latest
+    # 改为 ubuntu-latest：这个矩阵任务只做「下载 latest release 资产 → 调 MirrorChyan 上传」，
+    # 不需要 macOS；跑 macos-latest 会挤进容量紧张的 macOS arm64 托管机队列，
+    # 抢不到 runner 就整批被取消（2026-12-21 #152 即因此失败：15m 后报
+    # "The job was not acquired by Runner of type hosted even after multiple attempts"）
+    runs-on: ubuntu-latest
     if: ${{ github.repository_owner == 'miaojiuqing' }}
     strategy:
       fail-fast: false
@@ -19,6 +25,25 @@ jobs:
         os: [win, macos, linux]
         arch: [aarch64, x86_64]
     steps:
+      # 与 install.yml 同一道版本线护栏：即使绕过 tag 构建、直接在 GitHub UI 手动创建 Release，
+      # 也不会把 v1 以外的版本推到 MirrorChyan。以后放开时同步改 ALLOWED_MAJOR 或删掉这一步。
+      - name: Enforce allowed release major
+        if: ${{ github.event_name == 'release' }}
+        shell: bash
+        env:
+          ALLOWED_MAJOR: "1"
+        run: |
+          set -euo pipefail
+          ref="${{ github.event.release.tag_name }}"
+          major="${ref#v}"
+          major="${major%%.*}"
+          echo "release tag=$ref  major=v$major  allowed=v$ALLOWED_MAJOR"
+          if [[ "$major" != "$ALLOWED_MAJOR" ]]; then
+            echo "❌ 当前只允许发布 v$ALLOWED_MAJOR.* 版本，这个 Release 的 tag 是 $ref" >&2
+            exit 1
+          fi
+          echo "✅ 版本线校验通过：$ref"
+
       - uses: MirrorChyan/uploading-action@v1
         with:
           filetype: latest-release

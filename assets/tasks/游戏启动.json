@@ -5,6 +5,7 @@
             "entry": "登录方式选择接口",
             "default_check": true,
             "option": [
+                "启动游戏后首页等待弹窗",
                 "登录打开二维码",
                 "每次执行该启动任务间隔",
                 "月卡领取",
@@ -12,7 +13,7 @@
                 "若误触进了剧情",
                 "是否启动维护/升级检查",
                 "不自行启动游戏",
-                "启动游戏时不断尝试输入ESC",
+                // "启动游戏时不断尝试输入ESC",
                 "特殊叉叉处理"
             ],
             "description": "最好重复执行两次<br/>左上角可选模拟器或者桌面端<br/>PC端需提前在 :设置 -辅助中，关闭显示菜单提示，且控制方式依照个人喜好自行想选择，请保证资源选择类型与游戏设置一致<br/>PC端用户请注意：自动战斗功能运行战斗时，请一定不要点击键盘上的特殊键(如win、ctrl、alt等),否则可能会导致整个电脑界面被各种各样快捷键唤出的窗口占满导致无法操作！！！<br/><b><font color=\"red\">桌面端运行必须管理员启动该软件且分辨率为16:9</font></b><br/>会自行确认/领取所有奖励<br/>截图参数请自行在PrintWindow、FramePool和GDI中选择，优先PrintWindow<br/>![bydjl](resource/base/image/logo.ico)",
@@ -20,13 +21,20 @@
                 "进入游戏-超弦空间结算": {
                     "expected": [
                         "你成功晋级了.*",
+                        "你成功[晋晉][级級]了.*",
                         "段位提升",
                         "关卡积分",
+                        "[关關]卡[积積]分",
                         "组内排名",
+                        "[组組][内內]排名",
                         "超弦空间结算",
+                        "超弦空[间間][结結]算",
                         "你在深渊表现不错",
+                        "你在深[渊淵]表[现現]不[错錯]",
                         "更强的深渊",
-                        "结算奖励"
+                        "更[强強]的深[渊淵]",
+                        "结算奖励",
+                        "[结結]算[奖獎][励勵]"
                     ]
                 }
             }
@@ -39,6 +47,73 @@
         }
     ],
     "option": {
+        "启动游戏后首页等待弹窗": {
+            "label": "到首页后重复等待处理弹窗",
+            "description": "启动并进入游戏、到首页之后多停留几轮:每轮先等一会儿,再重新进入\"启动并进入游戏\"把它那套弹窗处理再跑一遍<br/>免得弹窗留下来被后面的任务碰上",
+            "type": "switch",
+            "default_case": "Yes",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "pipeline_override": {
+                        "成功进入游戏主菜单": {
+                            "next": [
+                                "[JumpBack]游戏启动-首页等待弹窗",
+                                "空任务"
+                            ]
+                        }
+                    },
+                    "option": [
+                        "游戏启动-首页重复轮数",
+                        "游戏启动-首页每轮等待秒数"
+                    ]
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {}
+                }
+            ]
+        },
+        "游戏启动-首页重复轮数": {
+            "label": "重复轮数",
+            "description": "到首页之后再重复处理几轮弹窗,填 0 就是不重复",
+            "type": "input",
+            "inputs": [
+                {
+                    "name": "游戏启动-首页轮数",
+                    "label": "轮数",
+                    "default": "3",
+                    "pipeline_type": "int",
+                    "verify": "^\\d+$",
+                    "pattern_msg": "请输入有效的数字"
+                }
+            ],
+            "pipeline_override": {
+                "游戏启动-首页等待弹窗": {
+                    "max_hit": "{游戏启动-首页轮数}"
+                }
+            }
+        },
+        "游戏启动-首页每轮等待秒数": {
+            "label": "每轮等待秒数",
+            "description": "每轮之间等多久,单位是秒",
+            "type": "input",
+            "inputs": [
+                {
+                    "name": "游戏启动-首页秒数",
+                    "label": "秒数",
+                    "default": "5",
+                    "pipeline_type": "int",
+                    "verify": "^[1-9]\\d*$",
+                    "pattern_msg": "请输入大于0的整数"
+                }
+            ],
+            "pipeline_override": {
+                "游戏启动-首页等待弹窗": {
+                    "repeat": "{游戏启动-首页秒数}"
+                }
+            }
+        },
         "登录打开二维码": {
             "type": "switch",
             "cases": [
@@ -225,20 +300,31 @@
                 "安卓端"
             ],
             "label": "极速启动游戏模式",
-            "description": "执行后会直接发送报名启动游戏,若频繁卡在某界面更新多次无果请关闭此功能<br/>PC端禁用此功能",
+            "description": "开启后直接按包名启动游戏；关闭后先识别当前画面，必要时使用普通包名启动<br/>PC端禁用此功能",
             "type": "switch",
             "cases": [
                 {
                     "name": "Yes",
                     "pipeline_override": {
+                        "登录方式选择接口": {
+                            "action": {
+                                "type": "Custom",
+                                "param": {
+                                    "custom_action": "StartGameByPackage"
+                                }
+                            }
+                        },
                         "启动并进入游戏": {
-                            "action": "StartApp"
+                            "action": "DoNothing"
                         }
                     }
                 },
                 {
                     "name": "No",
                     "pipeline_override": {
+                        "登录方式选择接口": {
+                            "action": "DoNothing"
+                        },
                         "启动并进入游戏": {
                             "action": "DoNothing"
                         }
@@ -268,12 +354,8 @@
                     }
                 },
                 {
-                    "name": "No",
-                    "pipeline_override": {
-                        "模拟器包名游戏启动": { //在win32时改为输入ESC
-                            "enabled": false
-                        }
-                    }
+                    // 桌面资源默认已禁用 ESC；不要覆盖安卓共用的包名启动节点。
+                    "name": "No"
                 }
             ]
         },

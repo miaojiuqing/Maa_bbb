@@ -42,6 +42,7 @@
             "[JumpBack]所有资源已下载完毕",
             "[JumpBack]着色器编译中",
             "[JumpBack]点击左上角返回",
+            "[JumpBack]点击左上角返回_文字",
             // "[JumpBack]拓境战幕-返回",
             "[JumpBack]资源下载",
             "[JumpBack]今日不再跳过剧情确认",
@@ -64,6 +65,19 @@
             "Node.Action.Failed": "舰长！请检查左上角资源是否配置错误！"
         }
     },
+    "游戏启动-首页等待弹窗": {
+        //进首页后多停留几轮:每轮先等一会儿,再重新进"启动并进入游戏"把它那套弹窗处理再跑一遍
+        //轮数由任务选项覆盖 max_hit;秒数由任务选项覆盖 repeat
+        //等待时长 = repeat 次空动作 × repeat_delay(1000ms) + post_delay(1000ms) = 输入的秒数
+        "action": "DoNothing",
+        "max_hit": 3,
+        "repeat": 5,
+        "repeat_delay": 1000,
+        "post_delay": 1000,
+        "next": [
+            "启动并进入游戏"
+        ]
+    },
     "点击左上角返回": { //计划直接把活动的那些返回箭头也丢进去
         "recognition": {
             "type": "TemplateMatch",
@@ -77,6 +91,28 @@
                 ],
                 "template": [
                     "通用/左上角返回.png"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "post_delay": 500
+    },
+    "点击左上角返回_文字": { //计划直接把活动的那些返回箭头也丢进去
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "threshold": 0.85,
+                "roi": [
+                    0,
+                    0,
+                    158,
+                    102
+                ],
+                "expected": [
+                    "返",
+                    "回"
                 ]
             }
         },
@@ -503,7 +539,7 @@
         ],
         "recognition": "OCR",
         "expected": [
-            "点击任意处进入游戏"
+            "任意.*"
         ],
         "action": "Click"
     },
@@ -530,7 +566,7 @@
         ],
         "recognition": "OCR",
         "expected": [
-            "所有资源已下载完成"
+            "所有资源已下载完成.*"
         ],
         "action": "Click",
         "target": [
@@ -613,6 +649,12 @@
             "点击空白区域关闭",
             "点击空白位置关闭"
         ],
-        "action": "Click"
+        "action": "Click",
+        "target": [
+            1223,
+            25,
+            28,
+            27
+        ]
     }
 }

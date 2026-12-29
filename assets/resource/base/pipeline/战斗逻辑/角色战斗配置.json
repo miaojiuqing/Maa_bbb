@@ -1,0 +1,181 @@
+{
+    "角色战斗-英桀助战充能": {
+        "recognition": "OCR", "roi": [897, 359, 83, 26], "only_rec": true,
+        "expected": ["[0-9]+[/7][0-9]+"], "pre_delay": 0, "post_delay": 0
+    },
+    "角色战斗-战后禁用": {
+        "recognition": "TemplateMatch",
+        "roi": [1125, 565, 125, 110],
+        "template": ["自动战斗识别/窈窕谍影/战后禁用普攻.png"],
+        "threshold": 0.78,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "角色战斗-生命HUD": {
+        "recognition": "OCR",
+        "roi": [296, 620, 165, 42],
+        "expected": ["[1-9][0-9]*/[1-9][0-9]*"],
+        "only_rec": true,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "角色战斗-触摸": {
+        "action": {"type": "Click", "param": {"target": [1045, 512, 1, 1]}},
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "角色战斗-窈窕谍影-华裳": {
+        "recognition": "OCR",
+        "roi": [296, 620, 165, 42],
+        "expected": ["[1-9][0-9]*/[1-9][0-9]*"],
+        "only_rec": true,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "CharacterCombat",
+                "custom_action_param": {
+                    "character": "窈窕谍影",
+                    "variant": "elysian_huashang",
+                    "confirmed_signet": "华裳"
+                }
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 100,
+        "timeout": 3000,
+        "next": ["角色战斗-窈窕谍影-华裳"]
+    },
+    "角色战斗-时序之律者-遍历": {
+        "recognition": "OCR",
+        "roi": [296, 620, 165, 42],
+        "expected": ["[1-9][0-9]*/[1-9][0-9]*"],
+        "only_rec": true,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "CharacterCombat",
+                "custom_action_param": {
+                    "character": "时序之律者",
+                    "variant": "elysian_bianli",
+                    "confirmed_signet": "遍历"
+                }
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 100,
+        "timeout": 3000,
+        "next": ["角色战斗-时序之律者-遍历"]
+    },
+    "角色战斗-浮生·渡尘之羽-极诣+玄迹": {
+        "recognition": "OCR",
+        "roi": [296, 620, 165, 42],
+        "expected": ["[1-9][0-9]*/[1-9][0-9]*"],
+        "only_rec": true,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "CharacterCombat",
+                "custom_action_param": {
+                    "character": "浮生·渡尘之羽",
+                    "variant": "elysian_jyxj",
+                    "confirmed_signet": "极诣"
+                }
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 100,
+        "timeout": 3000,
+        "next": ["角色战斗-浮生·渡尘之羽-极诣+玄迹"]
+    },
+    "角色战斗-天命难逃-周六": {
+        "recognition": "OCR",
+        "roi": [296, 620, 165, 42],
+        "expected": ["[1-9][0-9]*/[1-9][0-9]*"],
+        "only_rec": true,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "CharacterCombat",
+                "custom_action_param": {
+                    "character": "天命难逃",
+                    "variant": "elysian_zhouliu",
+                    "confirmed_signet": "周六"
+                }
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 100,
+        "timeout": 3000,
+        "next": ["角色战斗-天命难逃-周六"]
+    },
+    "角色战斗-愈生佑翎-澈愿": {
+        "recognition": "OCR",
+        "roi": [296, 620, 165, 42],
+        "expected": ["[1-9][0-9]*/[1-9][0-9]*"],
+        "only_rec": true,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "CharacterCombat",
+                "custom_action_param": {
+                    "character": "愈生佑翎",
+                    "variant": "elysian_cheyuan",
+                    "confirmed_signet": "澈愿"
+                }
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 100,
+        "timeout": 3000,
+        "next": ["角色战斗-愈生佑翎-澈愿"]
+    },
+    "角色战斗-真我·人之律者-初见+初念": {
+        "recognition": "OCR",
+        "roi": [296, 620, 165, 42],
+        "expected": ["[1-9][0-9]*/[1-9][0-9]*"],
+        "only_rec": true,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "CharacterCombat",
+                "custom_action_param": {
+                    "character": "真我·人之律者",
+                    "variant": "elysian_cjcn",
+                    "confirmed_signet": "初念"
+                }
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 100,
+        "timeout": 3000,
+        "next": ["角色战斗-真我·人之律者-初见+初念"]
+    },
+    "角色战斗-女武神·重机-底火": {
+        "recognition": "OCR",
+        "roi": [296, 620, 165, 42],
+        "expected": ["[1-9][0-9]*/[1-9][0-9]*"],
+        "only_rec": true,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "CharacterCombat",
+                "custom_action_param": {
+                    "character": "女武神·重机",
+                    "variant": "elysian_dihuo",
+                    "confirmed_signet": "底火"
+                }
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 100,
+        "timeout": 3000,
+        "next": ["角色战斗-女武神·重机-底火"]
+    }
+}

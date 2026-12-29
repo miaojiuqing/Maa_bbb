@@ -42,6 +42,28 @@ jobs:
         with:
           fetch-depth: 0
 
+      # 发版版本线护栏：暂时只允许发布 v1.* 版本，防止手滑打成 v3.x（历史上误发过 v3.13.7 / v3.13.14）。
+      # 这一步失败会让 meta 失败，后面的 install / android / changelog / release 全部跳过，不会产出 Release。
+      # 以后要放开（比如真的升到 v3），把 ALLOWED_MAJOR 改成对应主版本号，或删掉这一步。
+      - name: Enforce allowed release major
+        if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+        shell: bash
+        env:
+          ALLOWED_MAJOR: "1"
+        run: |
+          set -euo pipefail
+          ref="${GITHUB_REF_NAME}"
+          bare="${ref#v}"
+          major="${bare%%.*}"
+          echo "tag=$ref  major=v$major  allowed=v$ALLOWED_MAJOR"
+          if [[ "$major" != "$ALLOWED_MAJOR" ]]; then
+            echo "❌ 当前仓库只允许发布 v$ALLOWED_MAJOR.* 版本，本次打的是 $ref" >&2
+            echo "   误发的 tag 需要先删掉（会真正删除远端 tag）：" >&2
+            echo "   git push --delete origin $ref && git tag -d $ref" >&2
+            exit 1
+          fi
+          echo "✅ 版本线校验通过：$ref"
+
       - id: set_tag
         run: |
           is_release=${{ startsWith(github.ref, 'refs/tags/v') }}
@@ -243,18 +265,14 @@ jobs:
 
       - name: Install
         shell: bash
+        env:
+          # Windows runner 的 Python 默认用 cp1252 输出，打印中文会 UnicodeEncodeError
+          PYTHONIOENCODING: utf-8
         run: |
-          set -euo pipefail
           python -m pip install -r requirements.txt
           python -m pip install json-with-comments
-          # 对齐 MAA_Punish：install 内先复制资源并生成 resource.hash
           python ./tools/install.py ${{ needs.meta.outputs.tag }} ${{ matrix.os }} ${{ matrix.arch }}
 
-      # 对齐 MAA_Punish：资源 hash 完成后再叠 MFW（不得覆盖 resource/interface）
-      - name: Install MFW
-        shell: bash
-        run: |
-          set -euo pipefail
           if [ -d "MFWCFA" ]; then
             echo "Copying MFWCFA files to install directory..."
             mkdir -p install
@@ -263,31 +281,35 @@ jobs:
             echo "MFWCFA directory not found, skipping copy."
           fi
 
+          # 把 MFW 主程序改成纯 ASCII 名（win: mab.exe / linux: mab）并同步 file_list.txt。
+          # 不用中文：中文文件名在非中文 locale 的 Windows（cp1252 等代码页）与 Linux 上都会出问题。
+          # MFW 主程序用 sys.executable 定位自身、更新器支持 --startup-executable-name（更新后恢复原名）。
+          python ./tools/rename_main_executable.py ${{ matrix.os }}
+
       - name: Modify Windows exe icons
         if: matrix.os == 'win' && matrix.arch == 'x86_64'
-        shell: bash
+        shell: pwsh
         run: |
-          set -euo pipefail
-          if [ ! -f "./logo.ico" ]; then
-            echo "❌ ERROR: ./logo.ico missing (run Convert PNG to ICO first)"
+          # 用 pwsh 而不是 bash：PowerShell 字符串是 UTF-16，处理中文文件名不经过代码页转换
+          $ErrorActionPreference = "Stop"
+          if (-not (Test-Path -LiteralPath "./logo.ico")) {
+            Write-Host "ERROR: ./logo.ico missing (run Convert PNG to ICO first)"
             exit 1
-          fi
-          if [ ! -d "install" ]; then
-            echo "❌ ERROR: install/ missing after Install step"
+          }
+          if (-not (Test-Path -LiteralPath "./install")) {
+            Write-Host "ERROR: install/ missing after Install step"
             exit 1
-          fi
-          curl -fsSL https://github.com/electron/rcedit/releases/download/v2.0.0/rcedit-x64.exe -o rcedit.exe
-          ICO_W="$(cygpath -w "$(pwd)/logo.ico")"
-          n=0
-          while IFS= read -r -d '' exe; do
-            _abs="$(cd "$(dirname "$exe")" && pwd)/$(basename "$exe")"
-            ./rcedit.exe "$(cygpath -w "$_abs")" --set-icon "$ICO_W"
-            echo "MFW.exe icon updated: $exe"
-            n=$((n + 1))
-          done < <(find install -type f \( -iname 'MFW.exe' \) -print0 2>/dev/null)
-          if [ "$n" -eq 0 ]; then
-            echo "⚠️ No MFW.exe under install/; icon step had nothing to patch."
-          fi
+          }
+          # 主程序已在 Install 步骤被 tools/rename_main_executable.py 重命名为 mab.exe
+          $mainExe = Join-Path (Get-Location).Path "install/mab.exe"
+          if (-not (Test-Path -LiteralPath $mainExe)) {
+            Write-Host "ERROR: $mainExe missing (did tools/rename_main_executable.py run?)"
+            exit 1
+          }
+          Invoke-WebRequest -Uri "https://github.com/electron/rcedit/releases/download/v2.0.0/rcedit-x64.exe" -OutFile "rcedit.exe"
+          $iconPath = (Resolve-Path -LiteralPath "./logo.ico").Path
+          & "./rcedit.exe" $mainExe --set-icon $iconPath
+          Write-Host "Main exe icon updated: $mainExe"
 
 #      - uses: actions/download-artifact@v8
 #        with:
@@ -404,14 +426,26 @@ jobs:
       - name: Prepare MaaFramework and Python agent
         working-directory: build-android/MaaFwApp
         shell: bash
+        env:
+          # 匿名调用 GitHub API 只有 60 次/小时且按 runner 共享出口 IP 计算，会随机 403
+          # （2026-10-14 run 38595091841 就是这样挂的）；带 token 后为 5000 次/小时并按 token 计
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           python scripts/setup_maa_framework.py --tag "$MAAFRAMEWORK_TAG"
+          # Pillow 的 Android wheel 只在 Chaquopy 自己的索引里，PyPI 上没有（--extra-index-url）；
+          # json-with-comments 在核心的 CPython 3.13 下没有任何可用版本（它的最新版要求 <3.13），
+          # 而 Android 包已把唯一用到它的 agent/deploy 排除掉（见 .github/android/pi-profile.yaml），
+          # 所以这里直接跳过它。numpy 由核心自带，脚本会自动丢弃。
           python scripts/build_agent_bundle.py \
             --out "$GITHUB_WORKSPACE/build-android/agent-dist" \
             --abi arm64-v8a \
             --abi x86_64 \
-            --requirements "$GITHUB_WORKSPACE/requirements.txt"
+            --requirements "$GITHUB_WORKSPACE/requirements.txt" \
+            --exclude json-with-comments \
+            --exclude pillow \
+            --require pillow==11.0.0 \
+            --extra-index-url https://chaquo.com/pypi-13.1/
 
       - name: Configure Android signing
         id: signing
@@ -550,12 +584,7 @@ jobs:
                 exit 1
               fi
             else
-              # 与 gen_resource_hash 的稳定化一致：按路径排序写入 zip
-              rm -f "${f}-${tag}.zip"
-              (
-                cd "$f"
-                find . -type f | LC_ALL=C sort | zip -r "../${f}-${tag}.zip" -@
-              )
+              (cd "$f" && zip -r "../$f-${tag}.zip" .)
             fi
           done
           ls -la
