@@ -316,6 +316,9 @@ jobs:
 #          name: python-embed-${{ matrix.os }}-${{ matrix.arch }}
 #          path: ./install/python
 
+      - name: Verify desktop resource hashes
+        run: python -X utf8 ./tools/ci/check_resource_hash.py install
+
       - uses: actions/upload-artifact@v7
         with:
           name: Maa_bbb-${{ matrix.os }}-${{ matrix.arch }}

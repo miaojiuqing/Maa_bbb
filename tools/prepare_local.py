@@ -179,7 +179,7 @@ def main() -> None:
     # 使用与主程序同版本的 MaaFramework 生成资源校验值。
     subprocess.run(
         [str(python_exe), "-X", "utf8", str(ROOT / "tools/ci/gen_resource_hash.py"),
-         str(interface_path), "--root", str(INSTALL)],
+         str(interface_path), "--root", str(INSTALL), "--write-hash"],
         cwd=ROOT,
         check=True,
     )

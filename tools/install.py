@@ -105,6 +105,9 @@ def install_resource():
     shutil.copytree(
         working_dir / "assets" / "resource",
         install_path / "resource",
+        # 和 upload-artifact 的默认过滤保持一致，避免将不会发布的
+        # base/model/.gitignore 等点文件计入 MaaFramework 的资源哈希。
+        ignore=shutil.ignore_patterns(".*"),
         dirs_exist_ok=True,
     )
 
@@ -221,7 +224,9 @@ if __name__ == "__main__":
         sys.path.insert(0, str(Path(__file__).resolve().parent / "ci"))
         from gen_resource_hash import apply_resource_hashes
 
-        comment = apply_resource_hashes(install_path / "interface.json", root=install_path)
+        comment = apply_resource_hashes(
+            install_path / "interface.json", root=install_path, write_hash=True
+        )
     except Exception as error:
         print(f"⚠️ 跳过 resource.hash 生成（{type(error).__name__}: {error}）；本产物不带 hash 校验")
     else:
