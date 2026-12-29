@@ -159,7 +159,8 @@ def main() -> None:
     import install as installer
     from rename_main_executable import rename_main_executable, sync_file_list
 
-    for name in ("agent", "resource", "tasks", "characters", "docs"):
+    # resource 由 install_resource 在新资源复制完成后统一替换。
+    for name in ("agent", "tasks", "characters", "docs"):
         replace_generated_tree(name)
     installer.install_resource()
     installer.install_chores()

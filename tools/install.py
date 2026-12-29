@@ -2,6 +2,7 @@ from pathlib import Path
 
 import shutil
 import sys
+import tempfile
 import json
 import jsonc
 import platform
@@ -102,14 +103,22 @@ def install_resource():
 
     configure_ocr_model()
 
-    shutil.copytree(
-        working_dir / "assets" / "resource",
-        install_path / "resource",
-        # 和 upload-artifact 的默认过滤保持一致，避免将不会发布的
-        # base/model/.gitignore 等点文件计入 MaaFramework 的资源哈希。
-        ignore=shutil.ignore_patterns(".*"),
-        dirs_exist_ok=True,
-    )
+    # 先复制完整的新资源，再替换旧目录，避免上次构建的文件混入哈希。
+    target = install_path / "resource"
+    if target.resolve() != working_dir.resolve() / "install" / "resource":
+        raise RuntimeError(f"拒绝替换指向安装目录外的资源目录：{target}")
+    install_path.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=install_path) as tmp:
+        staged = Path(tmp) / "resource"
+        shutil.copytree(
+            working_dir / "assets" / "resource",
+            staged,
+            # 和 upload-artifact 一样排除 base/model/.gitignore 等点文件。
+            ignore=shutil.ignore_patterns(".*"),
+        )
+        if target.exists():
+            shutil.rmtree(target)
+        staged.rename(target)
 
     shutil.copy2(
         working_dir / "assets" / "interface.json",
