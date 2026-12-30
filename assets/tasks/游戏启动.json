@@ -5,19 +5,18 @@
             "entry": "登录方式选择接口",
             "default_check": true,
             "option": [
+                "自动启动游戏",
                 "启动游戏后首页等待弹窗",
-                "手机端只启动一次",
                 "登录打开二维码",
                 "每次执行该启动任务间隔",
                 "月卡领取",
                 "防误触模式",
                 "若误触进了剧情",
                 "是否启动维护/升级检查",
-                "不自行启动游戏",
                 // "启动游戏时不断尝试输入ESC",
                 "特殊叉叉处理"
             ],
-            "description": "最好重复执行两次<br/>左上角可选模拟器或者桌面端<br/>PC端需提前在 :设置 -辅助中，关闭显示菜单提示，且控制方式依照个人喜好自行想选择，请保证资源选择类型与游戏设置一致<br/>PC端用户请注意：自动战斗功能运行战斗时，请一定不要点击键盘上的特殊键(如win、ctrl、alt等),否则可能会导致整个电脑界面被各种各样快捷键唤出的窗口占满导致无法操作！！！<br/><b><font color=\"red\">桌面端运行必须管理员启动该软件且分辨率为16:9</font></b><br/>会自行确认/领取所有奖励<br/>截图参数请自行在PrintWindow、FramePool和GDI中选择，优先PrintWindow<br/>![bydjl](resource/base/image/logo.ico)",
+            "description": "手机和模拟器共用「自动启动游戏」开关<br/>PC端需提前在 :设置 -辅助中，关闭显示菜单提示，且控制方式依照个人喜好自行想选择，请保证资源选择类型与游戏设置一致<br/>PC端用户请注意：自动战斗功能运行战斗时，请一定不要点击键盘上的特殊键(如win、ctrl、alt等),否则可能会导致整个电脑界面被各种各样快捷键唤出的窗口占满导致无法操作！！！<br/><b><font color=\"red\">桌面端运行必须管理员启动该软件且分辨率为16:9</font></b><br/>会自行确认/领取所有奖励<br/>截图参数请自行在PrintWindow、FramePool和GDI中选择，优先PrintWindow<br/>![bydjl](resource/base/image/logo.ico)",
             "pipeline_override": {
                 "进入游戏-超弦空间结算": {
                     "expected": [
@@ -75,19 +74,18 @@
                 }
             ]
         },
-        "手机端只启动一次": {
+        "自动启动游戏": {
             "type": "switch",
             "controller": [
                 "安卓端"
             ],
-            "label": "真机必开",
-            "default_case": "No",
+            "description": "每次任务最多启动一次所选渠道的游戏<br/>识别到主界面、加载画面、登录提示或二维码时跳过启动<br/>如果已手动打开游戏, 可关闭此项直接从当前画面继续",
+            "default_case": "Yes",
             "cases": [
                 {
                     "name": "Yes",
                     "pipeline_override": {
                         "模拟器包名游戏启动": {
-                            "max_hit": 1,
                             "enabled": true
                         }
                     }
@@ -146,20 +144,14 @@
             "type": "switch",
             "cases": [
                 {
-                    "name": "No",
-                    "pipeline_override": {
-                        "登录方式选择接口": {
-                            "next": [
-                                "启动并进入游戏"
-                            ]
-                        }
-                    }
+                    "name": "No"
                 },
                 {
                     "name": "Yes",
                     "pipeline_override": {
                         "登录方式选择接口": {
                             "next": [
+                                "[JumpBack]模拟器包名游戏启动",
                                 "扫码登录-接口层"
                             ]
                         }
@@ -312,54 +304,6 @@
                     }
                 }
             ]
-        },
-        "不自行启动游戏": {
-            "resource": [
-                "B服",
-                "OPPO渠道服",
-                "VIVO服",
-                "九游服",
-                "华为渠道服",
-                "官服",
-                "小米服",
-                "应用宝渠道服"
-            ],
-            "controller": [
-                "安卓端"
-            ],
-            "label": "极速启动游戏模式",
-            "description": "手机端千万不要开！模拟器必开！\n开启后直接按包名启动游戏；关闭后先识别当前画面，必要时使用普通包名启动<br/>PC端禁用此功能",
-            "type": "switch",
-            "cases": [
-                {
-                    "name": "Yes",
-                    "pipeline_override": {
-                        "登录方式选择接口": {
-                            "action": {
-                                "type": "Custom",
-                                "param": {
-                                    "custom_action": "StartGameByPackage"
-                                }
-                            }
-                        },
-                        "启动并进入游戏": {
-                            "action": "DoNothing"
-                        }
-                    }
-                },
-                {
-                    "name": "No",
-                    "pipeline_override": {
-                        "登录方式选择接口": {
-                            "action": "DoNothing"
-                        },
-                        "启动并进入游戏": {
-                            "action": "DoNothing"
-                        }
-                    }
-                }
-            ],
-            "default_case": "No"
         },
         "启动游戏时不断尝试输入ESC": {
             "type": "switch",
