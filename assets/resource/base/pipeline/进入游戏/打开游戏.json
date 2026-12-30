@@ -430,6 +430,7 @@
         "post_delay": 1000
     },
     "模拟器包名游戏启动": {
+        "enabled": false,
         "action": "StartApp",
         "package": "com.miHoYo.enterprise.NGHSoD",
         "focus": {

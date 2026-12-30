@@ -6,6 +6,7 @@
             "default_check": true,
             "option": [
                 "启动游戏后首页等待弹窗",
+                "手机端只启动一次",
                 "登录打开二维码",
                 "每次执行该启动任务间隔",
                 "月卡领取",
@@ -71,6 +72,33 @@
                 {
                     "name": "No",
                     "pipeline_override": {}
+                }
+            ]
+        },
+        "手机端只启动一次": {
+            "type": "switch",
+            "controller": [
+                "安卓端"
+            ],
+            "label": "真机必开",
+            "default_case": "No",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "pipeline_override": {
+                        "模拟器包名游戏启动": {
+                            "max_hit": 1,
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "模拟器包名游戏启动": {
+                            "enabled": true
+                        }
+                    }
                 }
             ]
         },
@@ -300,7 +328,7 @@
                 "安卓端"
             ],
             "label": "极速启动游戏模式",
-            "description": "开启后直接按包名启动游戏；关闭后先识别当前画面，必要时使用普通包名启动<br/>PC端禁用此功能",
+            "description": "手机端千万不要开！开启后直接按包名启动游戏；关闭后先识别当前画面，必要时使用普通包名启动<br/>PC端禁用此功能",
             "type": "switch",
             "cases": [
                 {
