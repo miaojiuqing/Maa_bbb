@@ -11,6 +11,7 @@
         // "action": "StartApp",
         // "package": "com.miHoYo.enterprise.NGHSoD",
         "next": [
+            "[JumpBack]模拟器包名游戏启动",
             "[JumpBack]游戏需在客户端进行更新",
             "[JumpBack]舰长~真的要退出游戏吗-否",
             "[JumpBack]出现了！邪恶包菜头！",
@@ -57,7 +58,6 @@
             "[JumpBack]预告网页处理-点击复制确认",
             "[JumpBack]预告网页处理-点击复制",
             "[JumpBack]预告网页处理-点击复制点击叉叉",
-            "[JumpBack]模拟器包名游戏启动",
             "[JumpBack]黑屏计数",
             "[JumpBack]空任务"
         ],
@@ -430,6 +430,7 @@
         "post_delay": 1000
     },
     "模拟器包名游戏启动": {
+        "max_hit": 3,
         "enabled": false,
         "action": "StartApp",
         "package": "com.miHoYo.enterprise.NGHSoD",
