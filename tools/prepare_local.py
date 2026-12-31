@@ -159,7 +159,8 @@ def main() -> None:
     import install as installer
     from rename_main_executable import rename_main_executable, sync_file_list
 
-    for name in ("agent", "resource", "tasks", "characters", "docs"):
+    # resource 由 install_resource 在新资源复制完成后统一替换。
+    for name in ("agent", "tasks", "characters", "docs"):
         replace_generated_tree(name)
     installer.install_resource()
     installer.install_chores()
@@ -179,7 +180,7 @@ def main() -> None:
     # 使用与主程序同版本的 MaaFramework 生成资源校验值。
     subprocess.run(
         [str(python_exe), "-X", "utf8", str(ROOT / "tools/ci/gen_resource_hash.py"),
-         str(interface_path), "--root", str(INSTALL)],
+         str(interface_path), "--root", str(INSTALL), "--write-hash"],
         cwd=ROOT,
         check=True,
     )

@@ -1,4 +1,4 @@
-"""通过 maafw 计算 interface.resource 的 hash，并写入各 resource.hash 字段。
+"""通过 maafw 计算资源哈希，桌面打包时写入各 resource.hash 字段。
 
 hash 依赖本机加载后的文件字节（含换行符等），不同平台结果可能不一致，
 请在目标平台上生成并写入对应安装包内的 interface.json。
@@ -47,6 +47,7 @@ def apply_resource_hashes(
     interface_path: Path,
     *,
     root: Path = REPO_ROOT,
+    write_hash: bool = False,
 ) -> str:
     with open(interface_path, encoding="utf-8") as handle:
         interface = jsonc.load(handle)
@@ -61,18 +62,16 @@ def apply_resource_hashes(
 
         paths = [str(path) for path in raw_paths]
         hash_value = compute_resource_hash(paths, root)
-        # hash 仍然照常计算，并且会打印到构建日志里（见下面返回的 build_hash_comment）。
-        # 但不写入 interface.json 的 resource.hash 字段：该字段一旦存在，客户端就会
-        # 校验资源哈希，构建机与用户机重算结果不一致时会一直提示「资源哈希不匹配」。
-        # 以后需要恢复写入时，把下面这一行的注释去掉即可。
-        # entry["hash"] = hash_value
+        if write_hash:
+            entry["hash"] = hash_value
 
         name = entry.get("name")
         comment_lines.append((str(name) if name else "resource", hash_value))
 
-    with open(interface_path, "w", encoding="utf-8") as handle:
-        jsonc.dump(interface, handle, ensure_ascii=False, indent=4)
-        handle.write("\n")
+    if write_hash:
+        with open(interface_path, "w", encoding="utf-8") as handle:
+            jsonc.dump(interface, handle, ensure_ascii=False, indent=4)
+            handle.write("\n")
 
     return build_hash_comment(comment_lines)
 
@@ -92,6 +91,11 @@ def main() -> int:
         default=None,
         help="资源路径解析根目录，默认为 interface.json 所在目录",
     )
+    parser.add_argument(
+        "--write-hash",
+        action="store_true",
+        help="将哈希写入 interface.json（默认只打印）",
+    )
     args = parser.parse_args()
 
     interface_path = args.interface.resolve()
@@ -100,7 +104,9 @@ def main() -> int:
         return 1
 
     root = (args.root or interface_path.parent).resolve()
-    comment = apply_resource_hashes(interface_path, root=root)
+    comment = apply_resource_hashes(
+        interface_path, root=root, write_hash=args.write_hash
+    )
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     except Exception:

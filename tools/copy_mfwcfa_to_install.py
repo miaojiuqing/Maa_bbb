@@ -10,6 +10,9 @@ for p in src.rglob("*"):
     if not p.is_file():
         continue
     rel = p.relative_to(src)
+    # 保留项目已写入哈希的接口和资源，MFW 内部的同名文件仍正常复制。
+    if rel.parts[0].casefold() in {"interface.json", "resource"}:
+        continue
     t = dst / rel
     t.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(p, t)
