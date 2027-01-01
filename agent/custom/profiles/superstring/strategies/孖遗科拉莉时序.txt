@@ -1,0 +1,4 @@
+// 看画面提示出招：基础流程与星环爆发流程自动切换，不按固定时间。
+// 步骤写在 agent/custom/utils/StarRotation.py，提示图在 profiles/superstring/cues。
+队伍: 孖遗千星, 逆命魔龙·降临, 时序之律者
+流程: 掌中度星循环

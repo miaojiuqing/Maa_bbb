@@ -1,0 +1,4 @@
+// 星之环循环：每一步都看画面提示（头像光圈、武器键样式、特殊条、长按提示），不按固定时间。
+// 步骤写在 agent/custom/utils/RingRotation.py，提示图在 profiles/superstring/cues。
+队伍: 一客逍游, 时序之律者, 逆命魔龙·降临
+流程: 星之环循环

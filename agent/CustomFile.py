@@ -19,6 +19,7 @@ from agent.custom.action.Role.CharacterCombat import CharacterCombat
 from agent.custom.action.ElysianRun import AssistantElysianRun, ElysianPause
 from agent.custom.action.ElysianBuffSync import ElysianBuffSync
 from agent.custom.action.SuperstringCombat import SuperstringCombat
+from agent.custom.action.SuperstringFight import SuperstringFight, SuperstringLineup
 from agent.custom.action.ElysianIntegration import (
     ElysianConfigure,
     ElysianInStage,
@@ -170,3 +171,13 @@ class AffixRerollV2ParamHolder_Cls(AffixRerollV2ParamHolder):
     def __init__(self):
         super().__init__()
         print(f"{self.__class__.__name__} 初始化")
+
+
+@AgentServer.custom_action("SuperstringLineup")
+class SuperstringLineup_Cls(SuperstringLineup):
+    pass
+
+
+@AgentServer.custom_action("SuperstringFight")
+class SuperstringFight_Cls(SuperstringFight):
+    pass
