@@ -6,7 +6,7 @@ from pathlib import Path
 
 from maa.custom_action import CustomAction
 
-from ..utils import BattleHud, RingCues, RingRotation, TeamPortraits
+from ..utils import BattleHud, LunaRotation, RingCues, RingRotation, StarRotation, TeamPortraits
 from ..utils.CombatStrategy import BattleState, Strategy, load_all, match_table
 
 ROOT = Path(__file__).resolve().parents[1] / "profiles" / "superstring" / "strategies"
@@ -24,6 +24,8 @@ KEY = "角色战斗-按键-"
 ATTACK_GAP = 0.12
 AUTO = "按队伍自动匹配"
 FALLBACK = "通用三人轮换"
+ROTATIONS = {"星之环循环": RingRotation.Rotation, "掌中度星循环": StarRotation.Rotation,
+             "月下循环": LunaRotation.Rotation}
 LINEUP = []               # 编队页认出的角色，按站位从左到右；不认识的是 None
 TRACE_EVERY_S, TRACE_MAX = 3.0, 150
 
@@ -147,7 +149,7 @@ class SuperstringFight(CustomAction):
             self.trace_dir.mkdir(parents=True, exist_ok=True)
         except OSError:
             self.trace_dir = None
-        self.rotation = RingRotation.Rotation() if strategy.flow else None
+        self.rotation = ROTATIONS[strategy.flow]() if strategy.flow else None
         self._log(f"开始战斗，策略：{strategy.name}")
 
     def _trace(self, image, now):
@@ -297,11 +299,11 @@ class SuperstringFight(CustomAction):
 
     def _run_flow(self, context):
         """看提示出招：每帧读提示 -> 决策 -> 按键。长按由提示决定何时松开。"""
-        reader = RingCues.Reader(CUES)
         rotation, state = self.rotation, self.state
+        reader = RingCues.Reader(CUES, rotation.team)
         controller = context.tasker.controller
-        attack = self._code(context, "attack")
-        down = False
+        down = None              # 正在长按的键码
+        said = ""
         lost_at = end_check = 0.0
         try:
             while not context.tasker.stopping:
@@ -331,23 +333,26 @@ class SuperstringFight(CustomAction):
                 if cues.field is None:
                     rotation.screen_lost(now)
                 action = rotation.decide(cues, now)
-                if action == "hold":
-                    controller.post_key_down(attack).wait()
-                    down = True
+                if action.startswith("hold"):
+                    down = self._code(context, action.partition(":")[2] or "attack")
+                    controller.post_key_down(down).wait()
                 elif action == "release":
-                    controller.post_key_up(attack).wait()
-                    down = False
+                    controller.post_key_up(down).wait()
+                    down = None
                 elif action.startswith("switch:"):
                     context.run_action(f"{KEY}support_{cues.slots.index(action[7:]) + 1}")
                 elif action != "wait":
                     context.run_action(KEY + action)
-                if action not in ("wait", "attack") or (action == "attack" and cues.prompt):
+                # 连点同一个提示只记一次
+                repeat = action == "attack" and said == rotation.reason
+                said = said if action == "wait" else rotation.reason
+                if action not in ("wait", "attack") or (action == "attack" and cues.prompt and not repeat):
                     self._log(f"{state.t():.1f}s [{rotation.phase}] {cues.field or '动画中'} {action}：{rotation.reason}")
                 self._wait(context, 0.03)
             return False
         finally:
-            if down:
-                controller.post_key_up(attack).wait()
+            if down is not None:
+                controller.post_key_up(down).wait()
 
     def _run(self, context, argv):
         raw = getattr(argv, "custom_action_param", None)

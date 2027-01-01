@@ -22,6 +22,10 @@ SKIP_FOR = 12.0
 
 
 class Rotation:
+    team = TEAM
+    first = (TIME, DRAGON)       # 主战下场后的换人顺序
+    after_dragon = (MAIN,)
+
     def __init__(self):
         self.phase = "充能"
         self.field = None
@@ -39,6 +43,7 @@ class Rotation:
         self.back_at = 0.0           # 战斗界面最近一次重新出现的时间
         self.purple_at = 0.0         # 最近一次看到爆发期紫圈
         self.hidden = False
+        self.ring_on = None          # 爆发中星之环仍亮着的开始时间
         self._visit()
 
     def _visit(self):
@@ -109,6 +114,12 @@ class Rotation:
         if self.phase == "爆发" and c.field != DRAGON and stay > 3 and now - self.back_at > 3 \
                 and now - self.purple_at > 5 and any(c.glow.values()):
             self.phase, self.reason = "充能", "光圈已变回蓝色"      # 中途漏了步骤，按画面纠正
+        self.ring_on = (self.ring_on or now) if c.ring and self.phase == "爆发" else None
+        if self.ring_on and now - self.ring_on > 1.5:
+            self.phase, self.ring_on = "充能", None      # 环还亮着，说明其实没开出来
+        return self._play(c, now, stay)
+
+    def _play(self, c, now, stay):
         return {MAIN: self._main, TIME: self._time, DRAGON: self._dragon}[c.field](c, now, stay)
 
     def _enter(self, field, now):
@@ -157,9 +168,9 @@ class Rotation:
             if full:
                 # 收招动画里条还没清空；太久没动静再补一次普攻
                 return "wait" if now - self.acted.get("weapon", self.entered) < 5 else self._idle(now)
-            if c.ultimate and not self.ult_used and (self.lit(TIME, now) or self.lit(DRAGON, now)):
+            if c.ultimate and not self.ult_used and any(self.lit(n, now) for n in self.first):
                 return self._do("ultimate", "队友头像亮起，先放主战大招", now)
-            action = self._next(now, (TIME, DRAGON), need_glow=stay < 6)
+            action = self._next(now, self.first, need_glow=stay < 6)
             if action:
                 return action
             if stay > 30:
@@ -180,6 +191,8 @@ class Rotation:
         if self.phase == "收尾" and stay > 6:
             self.phase = "充能"
         if c.ring and (not self.helped or stay > 5):
+            if now - self.acted.get("switch", -9) < 1:
+                return "wait"            # 换人可能已经生效，别和开环撞在一起
             return self._do("star_ring", "星之环已满", now)
         if self.helped:
             if c.weapon == "chain":
@@ -189,12 +202,12 @@ class Rotation:
             return self._idle(now)
         if self.phase == "收尾":
             return "wait" if stay < 2 else self._idle(now)
-        action = self._next(now, (TIME, DRAGON), need_glow=True)
+        action = self._next(now, self.first, need_glow=True)
         if action:
             return action
         if c.weapon and (c.weapon == "normal" or stay > 3):
             return self._do("weapon", "武器技可用，触发队友 QTE", now)
-        action = self._next(now, (TIME, DRAGON), need_glow=False) if stay > 8 else None
+        action = self._next(now, self.first, need_glow=False) if stay > 8 else None
         return action or self._idle(now)
 
     def _finisher(self, now):
@@ -234,7 +247,7 @@ class Rotation:
             self.ult_was_dark = True
         if self.phase == "爆发":
             if self.red_done or stay > 5:
-                action = self._next(now, (MAIN,), need_glow=stay < 14)
+                action = self._next(now, self.after_dragon, need_glow=stay < 14)
                 if action:
                     return action
             return "wait" if stay < 3 else self._idle(now)
@@ -243,11 +256,11 @@ class Rotation:
         since = now - self.acted.get("weapon", 0)
         # 爆开后大招图标由禁用变亮，充能到此完成；大招不用放
         if self.pressed and since > 0.8 and ((c.ultimate and self.ult_was_dark) or since > 2.5):
-            action = self._next(now, (MAIN,), need_glow=stay < 7)
+            action = self._next(now, self.after_dragon, need_glow=stay < 7)
             if action:
                 return action
         if stay > 10:
-            action = self._next(now, (MAIN,), need_glow=False)
+            action = self._next(now, self.after_dragon, need_glow=False)
             if action:
                 return action
         if stay < 2 or self.pressed:

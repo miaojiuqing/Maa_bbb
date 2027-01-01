@@ -1,0 +1,4 @@
+// 星之环循环：充能靠队友 QTE，星之环满了就开爆发；每一步都看画面提示，不按固定时间。
+// 步骤写在 agent/custom/utils/LunaRotation.py，提示图在 profiles/superstring/cues。
+队伍: 一客逍游, 逆命魔龙·降临, 月下
+流程: 月下循环

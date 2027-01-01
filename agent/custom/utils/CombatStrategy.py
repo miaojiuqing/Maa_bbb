@@ -12,7 +12,11 @@ import operator
 import re
 from pathlib import Path
 
-FLOWS = {"星之环循环": ("一客逍游", "时序之律者", "逆命魔龙·降临")}   # 看提示出招的专用流程
+FLOWS = {                                  # 看提示出招的专用流程
+    "星之环循环": ("一客逍游", "时序之律者", "逆命魔龙·降临"),
+    "月下循环": ("一客逍游", "逆命魔龙·降临", "月下"),
+    "掌中度星循环": ("孖遗千星", "逆命魔龙·降临", "时序之律者"),
+}
 KEYS = {"attack", "branch", "weapon", "ultimate", "star_ring", "dodge", "jump"}
 STEP = re.compile(r"^([a-z_]+)(?:\*(\d+))?(?:\((\d+(?:\.\d+)?)\))?$")
 _BIN = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul}

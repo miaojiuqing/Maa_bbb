@@ -13,7 +13,11 @@ WEAPON = (1119, 583, 24)
 ULTIMATE = (1208, 555, 24)
 STAR_RING = (1033, 617, 26)
 PROMPTS = {"sword": (1037, 566, 52), "avatar": (1075, 462, 48)}   # 都是按攻击键
+ULT_HOLD = (1140, 560, 40)               # 月下爆发进场：界面只剩一个「长按！」大招键
+MECH = (1150, 611, 28)                   # 孖遗千星星环爆发开场：界面只剩这一个大攻击键
 LONG_PRESS = (1150, 611, 82)             # 红色长按提示的圆心与外径
+GAUGE = (slice(628, 650), slice(555, 706))  # 孖遗千星的灵识条
+MECH_MAIN, LUNA = "孖遗千星", "月下"
 FACE_OK, ICON_OK, PROMPT_OK = 0.55, 0.80, 0.55
 
 
@@ -64,34 +68,87 @@ def glow(image, slot):
     return "blue" if np.median(g[on] - r[on]) > 25 else "purple"
 
 
-class Reader:
-    """cues 目录：face_角色.png、weapon_角色_样式.png、prompt_名称.png。"""
+def gauge(image):
+    """灵识条充满的比例。已充的部分有颜色（随皮肤变），没充的是浅灰色，所以只看有没有颜色。"""
+    part = image[GAUGE].astype(np.int16)
+    top = part.max(axis=2)
+    row, col = top.argmax(axis=0), np.arange(top.shape[1])
+    bright, color = top[row, col], (top - part.min(axis=2))[row, col]
+    return float(((bright > 150) & (color > 40)).mean())
 
-    def __init__(self, folder):
+
+def alive(image, slot):
+    """队友头像左下侧的血条弧线；阵亡后整条消失，冷却时只是变暗。"""
+    y, x = np.mgrid[-44:44, -44:44]
+    d, a = np.hypot(y, x), np.degrees(np.arctan2(y, x))
+    p = _box(image, (*SLOTS[slot], 44)).astype(np.int16)
+    b, g, r = p[..., 0], p[..., 1], p[..., 2]
+    blue = (b > 80) & (b > 1.7 * r) & (b - g > 8)
+    side = (a > 70) | (a < -150)
+    return max(float(blue[(d >= k) & (d < k + 4) & side].mean()) for k in (29, 31, 33, 35)) > 0.1
+
+
+def ring_left(image):
+    """星环爆发剩余时间：星之环按钮外圈蓝色弧线的比例。"""
+    y, x = np.mgrid[-44:44, -44:44]
+    d, a = np.hypot(y, x), np.arctan2(y, x)
+    p = _box(image, (*STAR_RING[:2], 44)).astype(np.int16)
+    blue = (p[..., 0] > 170) & (p[..., 0] - p[..., 2] > 45) & (d > 34) & (d < 42)
+    return sum(bool(blue[(a >= lo) & (a < lo + np.pi / 12)].mean() > 0.03)
+               for lo in np.arange(24) * np.pi / 12 - np.pi) / 24
+
+
+class Reader:
+    """cues 目录：face_角色[@皮肤].png、weapon_角色_样式.png、ult_角色_样式.png、prompt_名称.png。
+
+    team 为本场三名角色；只拿他们的图来比对。
+    """
+
+    def __init__(self, folder, team):
         from PIL import Image
-        self.faces, self.weapons, self.prompts = {}, {}, {}
+        self.team, self.mech, self.luna = tuple(team), MECH_MAIN in team, LUNA in team
+        self.faces, self.weapons, self.ults, self.prompts = [], {}, {}, {}
+        self.clock, self.started = None, False   # 右上角战斗计时：开始走了才有敌人
+        self.unknown = None                  # 连续认不出的头像，用来学新皮肤
         for path in sorted(Path(folder).glob("*.png")):
             patch = np.asarray(Image.open(path).convert("RGB"))[:, :, ::-1]
             kind, _, name = path.stem.partition("_")
+            who = name.split("@")[0].rsplit("_", 1)[0]
+            if kind != "prompt" and who not in self.team:
+                continue
             if kind == "face":
-                self.faces[name] = _face(patch)
+                self.faces.append((who, _face(patch)))
             elif kind == "weapon":
                 self.weapons[tuple(name.rsplit("_", 1))] = _icon(patch)
+            elif kind == "ult":
+                self.ults[tuple(name.rsplit("_", 1))] = _icon(patch)
             elif kind == "prompt":
                 self.prompts[name] = _icon(patch)
-        if len(self.faces) < 3 or not self.weapons or set(self.prompts) != set(PROMPTS):
+        if {n for n, _ in self.faces} != set(self.team) or not self.weapons \
+                or set(self.prompts) != {*PROMPTS, "mech", "hold"}:
             raise FileNotFoundError(f"提示图不完整：{folder}")
+
+    def _started(self, image):
+        """敌人血条要打到才显示，所以看计时：离开 00:00 就是敌人已出现。"""
+        if not self.started:
+            now = image[20:42, 1092:1146].min(axis=2).astype(np.int16)
+            if self.clock is None and (now > 200).mean() > 0.05:
+                self.clock = now
+            self.started = self.clock is not None and float(np.abs(now - self.clock).mean()) > 30
+        return self.started
 
     def _who(self, image, slot):
         sign = _face(_box(image, (*SLOTS[slot], 24)))
-        score, name = max((float((sign * f).sum()), n) for n, f in self.faces.items())
+        score, name = max((float((sign * f).sum()), n) for n, f in self.faces)
         return name if score >= FACE_OK else None
 
     def read(self, image):
         c = SimpleNamespace()
         c.slots = [self._who(image, i) for i in (0, 1)]
+        if self.mech:
+            self._guess(image, c)
         known = all(c.slots) and c.slots[0] != c.slots[1]
-        rest = set(self.faces) - set(c.slots)
+        rest = set(self.team) - set(c.slots)
         # 在场的人 = 三人中头像不在右侧的那个
         c.field = rest.pop() if known and len(rest) == 1 else None
         c.glow = {n: glow(image, i) for i, n in enumerate(c.slots)} if c.field else {}
@@ -115,10 +172,59 @@ class Reader:
         c.charged = c.bamboo > 0.9 and float(np.median((bar[..., 0] - bar[..., 2])[green])) > 0
         c.silver = float(((image[637:645, 556:668].min(axis=2) > 165).mean(axis=0) > 0.5).mean())
 
-        c.long_press = self._red_ring(image)
+        c.started = self._started(image) if c.field else self.started
+        c.gone = [n for i, n in enumerate(c.slots) if n and not alive(image, i)] if c.field else []
+        if self.mech:
+            return self._read_mech(image, c)
+        c.long_press = "attack" if self._red_ring(image) else ""
         c.prompt = "" if c.field else next(
-            (n for n, s in self.prompts.items() if _match(image, PROMPTS[n], s) >= PROMPT_OK), "")
+            (n for n, spot in PROMPTS.items() if _match(image, spot, self.prompts[n]) >= PROMPT_OK), "")
+        if self.luna and not c.field and not c.prompt \
+                and _match(image, ULT_HOLD, self.prompts["hold"]) >= PROMPT_OK:
+            c.long_press = "ultimate"
         return c
+
+    # ---------- 孖遗千星队 ----------
+    def _read_mech(self, image, c):
+        c.long_press, c.prompt = "", ""
+        if _match(image, MECH, self.prompts["mech"]) >= ICON_OK:
+            c.prompt = "mech"
+        c.form, c.gauge, c.ring_left = "", 0.0, 0.0
+        if c.field and not c.prompt:
+            (name, style), score = self._ult(image)
+            if score >= (0.6 if name == MECH_MAIN else ICON_OK) and name == c.field:
+                if name == MECH_MAIN:
+                    c.form = style
+                else:
+                    c.ultimate = True        # 科拉莉的大招亮起时偏褐色，按图标认
+            if c.field == MECH_MAIN:
+                c.gauge = gauge(image)
+        if c.prompt or c.form == "burst":
+            c.ring_left = ring_left(image)
+        return c
+
+    def _ult(self, image):
+        score, key = max((_match(image, ULTIMATE, s), k) for k, s in self.ults.items())
+        return key, score
+
+    def _guess(self, image, c):
+        """换了皮肤的头像认不出时，用技能图标反推在场的是谁，并记住这张新头像。"""
+        if sum(map(bool, c.slots)) != 1:
+            return
+        index = 0 if c.slots[1] else 1
+        score, (name, _) = max((_match(image, WEAPON, s), k) for k, s in self.weapons.items())
+        if score < 0.9:
+            (name, _), score = self._ult(image)
+        if score < 0.9 or name in c.slots:
+            return
+        c.slots[index] = next(n for n in self.team if n not in c.slots and n != name)
+        sign = _face(_box(image, (*SLOTS[index], 24)))
+        who, seen, last = self.unknown or ("", 0, sign)
+        same = who == c.slots[index] and float((last * sign).sum()) > 0.9
+        self.unknown = (c.slots[index], seen + 1 if same else 1, sign)
+        if same and seen >= 4:
+            self.faces.append((who, sign))
+            self.unknown = None
 
     @staticmethod
     def _red_ring(image):
