@@ -1,6 +1,8 @@
 """桌面端超弦空间智能出招：截图读状态 -> 选第一个满足条件的动作 -> 执行。"""
 
 import json
+import re
+import shutil
 import time
 from pathlib import Path
 
@@ -27,13 +29,16 @@ FALLBACK = "通用三人轮换"
 ROTATIONS = {"星之环循环": RingRotation.Rotation, "掌中度星循环": StarRotation.Rotation,
              "月下循环": LunaRotation.Rotation}
 LINEUP = []               # 编队页认出的角色，按站位从左到右；不认识的是 None
+LINEUP_RUNS = [0]         # 每点一次「开始战斗」加一，用来判断是不是新的一场
 TRACE_EVERY_S, TRACE_MAX = 3.0, 150
+TRACE_KEEP = 10           # 只保留最近几场的画面和日志
 
 
 class SuperstringLineup(CustomAction):
     """编队页点「开始战斗」前，先认出队里是谁。认不出不影响开战。"""
 
     def run(self, context, argv):
+        LINEUP_RUNS[0] += 1
         LINEUP.clear()
         try:
             image = context.tasker.controller.post_screencap().wait().get()
@@ -68,6 +73,7 @@ class SuperstringFight(CustomAction):
         super().__init__()
         self.state = None
         self.seen_at = 0.0
+        self.lineup_run = 0
         self.trace_dir = None
         self.strategy = None
         self.rotation = None
@@ -149,8 +155,22 @@ class SuperstringFight(CustomAction):
             self.trace_dir.mkdir(parents=True, exist_ok=True)
         except OSError:
             self.trace_dir = None
+        self._prune()
         self.rotation = ROTATIONS[strategy.flow]() if strategy.flow else None
         self._log(f"开始战斗，策略：{strategy.name}")
+
+    @staticmethod
+    def _prune():
+        """清理较早的战斗记录；只动本脚本按时间命名的目录。"""
+        try:
+            old = sorted(
+                p for p in TRACE_ROOT.iterdir()
+                if p.is_dir() and re.fullmatch(r"\d{8}-\d{6}", p.name)
+            )[:-TRACE_KEEP]
+        except OSError:
+            return
+        for path in old:
+            shutil.rmtree(path, ignore_errors=True)
 
     def _trace(self, image, now):
         if not self.trace_dir or self.trace_count >= TRACE_MAX or now - self.trace_at < TRACE_EVERY_S:
@@ -289,8 +309,8 @@ class SuperstringFight(CustomAction):
                 self._hold(context, name[:-5], arg)
             elif name in ("switch", "next"):
                 member = int(arg) if name == "switch" else self.state.next_member()
-                if member:
-                    self._switch(context, member)
+                if not member or not self._switch(context, member):
+                    return True          # 没换上：后面的步骤是给那名队员的，作废
             else:
                 context.run_action(KEY + name)
                 if name == "attack" and not self._wait(context, ATTACK_GAP):
@@ -358,9 +378,14 @@ class SuperstringFight(CustomAction):
         raw = getattr(argv, "custom_action_param", None)
         params = json.loads(raw or "{}") if isinstance(raw, str) else (raw or {})
         now = time.monotonic()
-        if self.state is None or now - self.seen_at > SAME_BATTLE_S:
+        if (
+            self.state is None
+            or self.lineup_run != LINEUP_RUNS[0]      # 又点过「开始战斗」，间隔再短也是新的一场
+            or now - self.seen_at > SAME_BATTLE_S
+        ):
             self.strategy = self._pick(str(params.get("strategy", AUTO)))
             self._new_battle(now, self.strategy)
+            self.lineup_run = LINEUP_RUNS[0]
         strategy = self.strategy
         if strategy.flow:
             return self._run_flow(context)
