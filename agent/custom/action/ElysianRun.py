@@ -47,6 +47,11 @@ AWAKEN_NODE = "角色战斗-按键-elysian_support"
 AWAKEN_POINT = (985, 626)
 AWAKEN_WAIT_S = 4.0
 AWAKEN_MAX_TRIES = 2
+# 重抽后没认出「真我」时最多多等这么久，避免刚翻完牌就点了别的卡。
+AWAKEN_CARD_WAIT_S = 6.0
+# 末层打开结算菜单：两次点击的最短间隔与次数上限。
+SETTLE_MENU_RETRY_S = 5.0
+SETTLE_MENU_MAX_TRIES = 4
 GATE_ENTER_RECOVERIES = 3
 GATE_CLICK_OFFSETS = (80, 0, 110)
 # 桌面端「前往」长条更窄且更靠右：偏移与兜底点各用一套，避免第三次点击落到框外。
@@ -332,14 +337,24 @@ class ElysianRun(CustomAction):
         ):
             self.boss_down_at = 0
             return False
+        if "战况报告" in self.text or "放弃并结算" in self.text:
+            # 菜单或确认框已经打开，交给后续流程；再点同一位置会把菜单关掉。
+            self.final_clear = self.final_exit = True
+            return False
         now = time.monotonic()
         self.progress_at = now
+        if self.settle_clicks and now - self.settle_clicked_at < SETTLE_MENU_RETRY_S:
+            return True
         if not self.boss_down_at:
             self.boss_down_at = now
         if now - self.boss_down_at < 1.5:
             self.phase("深层序列首领已击败", "得分 18000，稍后直接结算")
             return True
+        if self.settle_clicks >= SETTLE_MENU_MAX_TRIES:
+            raise RunHalt("首领已击败，但多次点击仍未打开结算菜单，已停止并保留现场")
         self.final_clear = self.final_exit = True
+        self.settle_clicks += 1
+        self.settle_clicked_at = now
         self.phase("打开结算菜单")
         # 等菜单完全展开再读屏，避免再次点到同一位置把菜单关掉。
         self.click(43, 36, 1.8)
@@ -568,6 +583,13 @@ class ElysianRun(CustomAction):
         if len(cards) < 3 and now - self.panel_since < GATE_PANEL_WAIT_S:
             self.phase("选择下一层", f"等待三张卡识别（已认到 {len(cards)} 张）")
             return True
+        if (
+            self.awaken_tries
+            and "真我" not in cards.values()
+            and now - self.panel_since < AWAKEN_CARD_WAIT_S
+        ):
+            self.phase("选择下一层", "已重抽，等待识别「真我」")
+            return True
         if not cards:
             return False
         index = min(cards, key=lambda i: order.index(cards[i]))
@@ -600,7 +622,7 @@ class ElysianRun(CustomAction):
         if self.state.gate_timeout_action == "retry":
             if self.gate_timeout_used >= self.state.gate_timeout_retries:
                 raise RunHalt(
-                    f"本层找门超过 {minutes} 分钟，已达到最大重试次数 "
+                    f"{reason or f'本层找门超过 {minutes} 分钟'}，已达到最大重试次数 "
                     f"{self.state.gate_timeout_retries}，已停止并保留现场"
                 )
             self.gate_timeout_used += 1
@@ -639,7 +661,9 @@ class ElysianRun(CustomAction):
             raise RunHalt("找门超时直接结算后未能确认回到乐土大厅或主界面，已停止并保留现场")
         self.state.result = "已结算"
         self.checkpoint.unlink(missing_ok=True)
-        raise RunHalt(f"本层找门超过 {minutes} 分钟，已直接结算并结束任务")
+        raise RunHalt(
+            f"{reason or f'本层找门超过 {minutes} 分钟'}，已直接结算并结束任务"
+        )
 
     def navigate(self):
         if not self.nav_started:
@@ -694,7 +718,8 @@ class ElysianRun(CustomAction):
                 if not self.gate_pause_used:
                     self.start_gate_pause_recovery()
                     return
-                raise RunHalt("暂停并继续后又尝试前往 3 次仍未切层，现场已保存")
+                self.handle_gate_timeout("暂停并继续后又尝试前往 3 次仍未切层")
+                return
             self.enter_attempts += 1
             # “前往”文字在长条交互框左侧；优先点框内中部，失败后
             # 再用当前帧的文字位置和另一处框内位置，不能复用旧坐标。
@@ -1607,6 +1632,8 @@ class ElysianRun(CustomAction):
         self.final_clear = False
         self.final_gate_clicked = self.final_exit = False
         self.boss_down_at = 0
+        self.settle_clicks = 0
+        self.settle_clicked_at = 0
         self.settlement_requested = False
         self.settlement_result_seen = False
         self.settlement_animation_waits = 0
