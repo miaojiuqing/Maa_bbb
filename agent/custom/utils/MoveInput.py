@@ -19,6 +19,11 @@ DEAD_ZONE = 18
 DURATION_SCALE = 0.20
 MIN_DURATION = 0.06
 MAX_DURATION = 0.14
+# 方向键节点原先隐含前后各 200ms 延迟，按下到松开实际多走 0.4 秒；
+# 节点延迟清零后在这里补回，保持每步距离不变。
+HOLD_EXTRA = 0.40
+# 松键后等惯性停下再截图。
+SETTLE = 0.25
 ARROWS = ("W", "A", "S", "D")
 
 
@@ -80,7 +85,7 @@ def walk(context, dx=0, duration=.6, dy=-76, stop_event=None):
     keys = keys_for(int(dx), int(dy))
     if not keys:
         return True                 # 死区内：本步不动，但不能回退去拖摇杆
-    step = min(MAX_DURATION, max(MIN_DURATION, float(duration) * DURATION_SCALE))
+    step = min(MAX_DURATION, max(MIN_DURATION, float(duration) * DURATION_SCALE)) + HOLD_EXTRA
     pressed = []
     try:
         # 先松开四个方向键：极端情况下（上一步异常退出）残留的按下会让这一步变成双键斜走。
@@ -99,3 +104,5 @@ def walk(context, dx=0, duration=.6, dy=-76, stop_event=None):
     finally:
         for key in pressed:
             _release(context, key)
+        if pressed and not (stop_event is not None and stop_event.is_set()):
+            time.sleep(SETTLE)

@@ -317,8 +317,11 @@
         }
     },
     "往世乐土-点击减负战斗": {
+        // 认文字而不是比图片：PC 端按钮渲染与模板有差异（实测 0.930），会被误判为不可用。
+        // 点击后要等界面切换，等待过短会接着误点普通战斗；
+        // 按钮确实不可用时点击无效，max_hit 用完后回落到普通战斗。
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "OCR",
             "param": {
                 "roi": [
                     815,
@@ -326,15 +329,15 @@
                     237,
                     90
                 ],
-                "template": [
-                    "周常/往世乐土/导航/减负战斗.png"
-                ],
-                "threshold": 0.95
+                "expected": [
+                    "[减減][负負]"
+                ]
             }
         },
         "action": "Click",
-        "pre_delay": 200,
-        "post_delay": 1000
+        "max_hit": 3,
+        "pre_delay": 500,
+        "post_delay": 3000
     },
     "往世乐土-点击普通战斗": {
         "recognition": {

@@ -152,6 +152,9 @@ class Logger:
             "自定义信息_为了防止重复所以名字长一点",
             {
                 "自定义信息_为了防止重复所以名字长一点": {
+                    # 纯上报节点，不需要默认的前后各 200ms 等待。
+                    "pre_delay": 0,
+                    "post_delay": 0,
                     "focus": {
                         "Node.Recognition.Succeeded": html_code,
                     }

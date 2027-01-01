@@ -35,9 +35,18 @@ from ..utils.CharacterProfiles import CHARACTER_PROFILES
 INITIAL_SIGNET_GRACE_S = 8
 GATE_CLICK_CHECK_S = 3
 GATE_LOAD_WAIT_S = 30
+GATE_LOADING_MAX_S = 120
 # 点击「前往」后若既没切层也没有加载迹象（常见于擦过传送门：OCR 短暂看到「前往」），
 # 先反向走一小步 + 转视角，再重新靠近最近的门；重试有上限，用尽后回到原有超时逻辑。
 GATE_ENTER_RETRY_S = 5.0
+# 仍清楚读到原楼层、又没有「前往」：点击时已滑出范围，不必等满 5 秒。
+GATE_MISS_RETRY_S = 3.5
+GATE_INTERACT_NODE = "桌面-交互前往"
+# 选卡页右下角的真我能量：满 600/600 时可重抽三张卡，必出「真我」门。
+AWAKEN_NODE = "角色战斗-按键-elysian_support"
+AWAKEN_POINT = (985, 626)
+AWAKEN_WAIT_S = 4.0
+AWAKEN_MAX_TRIES = 2
 GATE_ENTER_RECOVERIES = 3
 GATE_CLICK_OFFSETS = (80, 0, 110)
 # 桌面端「前往」长条更窄且更靠右：偏移与兜底点各用一套，避免第三次点击落到框外。
@@ -47,6 +56,8 @@ GATE_AFTER_PAUSE_ATTEMPTS = 3
 GATE_PAUSE_WAIT_S = 10
 # 商店层：紧贴商店后向前穿过的最大步数（每步本帧仍看到商店才继续）
 SHOP_PASS_STEPS = 13
+# 商店层的门在摊位正后方：买完后以摊位为路标横向绕行，直到看见门。
+SHOP_ORBIT_STEPS = 14
 # 传送锚点面板（减负/挑战奖励层）：三张卡位置固定，门名是卡片顶部文字（1280×720 逻辑坐标）
 GATE_PANEL_BANDS = ((0, 500), (500, 795), (795, 1280))
 GATE_PANEL_POINTS = ((352, 350), (647, 350), (943, 350))
@@ -214,7 +225,7 @@ class ElysianRun(CustomAction):
                 raise RunHalt("滑动输入失败")
         finally:
             DesktopInput.release(self.context, held)
-        self.stop_event.wait(0.3)
+        self.stop_event.wait(0.45)
 
     def save(self, picture=False):
         if not self.output:
@@ -287,6 +298,7 @@ class ElysianRun(CustomAction):
                     self.frame_lost = 0
                     self.shop_done = False
                     self.shop_steps = 0
+                    self.shop_orbits = 0
                     self.shop_passing = False
                     self.shop_miss = 0
                     self.retry_floor_attempts = 0
@@ -299,6 +311,7 @@ class ElysianRun(CustomAction):
                     self.gate_recovery_phase = None
                     self.enter_attempts = self.enter_failure_reads = 0
                     self.enter_recovery = 0
+                    self.awaken_tries = 0
                     # 每层开场必放一次大招：清掉终结技计时，让本层第一次战斗调用立刻插入 ultimate。
                     self.combat.ultimate_at.clear()
                     self.phase("进入楼层")
@@ -307,9 +320,34 @@ class ElysianRun(CustomAction):
                     self.enter_attempts = self.enter_failure_reads = 0
                     self.phase("进门成功")
 
+    def settle_after_boss(self):
+        """末层得分到 18000 即首领已击败：不再找英桀门，直接暂停结算。
+
+        得分是最可靠的结束信号；普攻键禁用图标的匹配分会随场景浮动，可能一直判成战斗中。
+        """
+        if self.settlement_requested or not (
+            self.state.floor == self.state.total == 17
+            and "抵达层数" in self.text
+            and self.find(r"^(得分)?18000$", [0, 60, 250, 100])
+        ):
+            self.boss_down_at = 0
+            return False
+        now = time.monotonic()
+        self.progress_at = now
+        if not self.boss_down_at:
+            self.boss_down_at = now
+        if now - self.boss_down_at < 1.5:
+            self.phase("深层序列首领已击败", "得分 18000，稍后直接结算")
+            return True
+        self.final_clear = self.final_exit = True
+        self.phase("打开结算菜单")
+        # 等菜单完全展开再读屏，避免再次点到同一位置把菜单关掉。
+        self.click(43, 36, 1.8)
+        return True
+
     def sync_pause(self):
         if self.final_exit:
-            self.phase("结算深层序列", "已按要求进入任选英桀门，现在退出结算")
+            self.phase("结算深层序列", "首领已击败，现在退出结算")
             if not self.click_text("放弃并结算", [200, 570, 500, 150], 0.8):
                 self.click_text("^战况报告$", [0, 170, 210, 110])
             return
@@ -483,8 +521,35 @@ class ElysianRun(CustomAction):
         self.nav_started = 0
         self.phase("已获得刻印", normalize(text)[:48])
 
+    def awaken_exclusive(self):
+        """选卡页能量充满时重抽三张卡，必出「真我」；返回 True 表示本帧不要点卡。"""
+        if "真我" in self.state.disabled_families:
+            return False
+        if not self.find(r"^(\d{3})/\1$", [900, 640, 170, 65]):
+            return False
+        now = time.monotonic()
+        if self.awaken_tries and now - self.awaken_at < AWAKEN_WAIT_S:
+            return True
+        if self.awaken_tries >= AWAKEN_MAX_TRIES:
+            return False
+        self.awaken_tries += 1
+        self.awaken_at = now
+        self.panel_since = 0
+        self.phase("触发专属刻印", f"能量已满，第 {self.awaken_tries} 次")
+        self.save(True)
+        # 先按快捷键，没反应再点按钮；安卓端没有按键，直接点击。
+        if self.awaken_tries == 1 and DesktopInput.has_node(self.context, GATE_INTERACT_NODE):
+            self.context.run_action(AWAKEN_NODE)
+        else:
+            self.click(*AWAKEN_POINT, 0)
+        self.stop_event.wait(0.8)
+        self.progress_at = time.monotonic()
+        return True
+
     def gate_panel(self):
         """传送锚点面板（减负/挑战奖励层）：按卡分桶读门名，集齐三张或等待超时后点优先级最高那张卡的中心。"""
+        if self.awaken_exclusive():
+            return True
         order = gate_order(self.state)
         cards = {}
         for item in self.items:
@@ -506,6 +571,9 @@ class ElysianRun(CustomAction):
         if not cards:
             return False
         index = min(cards, key=lambda i: order.index(cards[i]))
+        if self.awaken_tries:
+            # 能量换来的「真我」必须选，否则按平时的优先级会被别的门抢走。
+            index = next((i for i, name in cards.items() if name == "真我"), index)
         self.phase("选择下一层", f"点第 {index+1} 张卡：{cards[index]}")
         self.click(*GATE_PANEL_POINTS[index], 0.8)
         return True
@@ -525,9 +593,9 @@ class ElysianRun(CustomAction):
         elif any(name in self.text for name in self.state.disabled_families):
             raise RunHalt("下一层选择中没有可用的非禁用刻印，已保留现场")
 
-    def handle_gate_timeout(self):
+    def handle_gate_timeout(self, reason=""):
         minutes = self.state.gate_timeout_minutes
-        self.phase("找门超时", f"本层找门超过 {minutes} 分钟")
+        self.phase("找门超时", reason or f"本层找门超过 {minutes} 分钟")
         self.save(True)
         if self.state.gate_timeout_action == "retry":
             if self.gate_timeout_used >= self.state.gate_timeout_retries:
@@ -546,6 +614,7 @@ class ElysianRun(CustomAction):
                 raise RunHalt("找门超时重试未能确认重新进入战斗，已停止并保留现场")
             self.nav_started = 0
             self.nav_steps = self.turns = 0
+            self.shop_orbits = 0
             self.lost_frames = self.nav_recoveries = 0
             self.frame_target = None
             self.frame_lost = 0
@@ -583,7 +652,9 @@ class ElysianRun(CustomAction):
             bool(at_name) and at_name not in self.state.disabled_families and not prompt
         )
         self.prompt_missing = self.prompt_missing + 1 if missing else 0
-        blind = self.prompt_missing >= GATE_BLIND_READS
+        # 有交互键时左侧门名就足够：按键不依赖「前往」的位置，等多帧反而会走过头。
+        has_key = DesktopInput.has_node(self.context, GATE_INTERACT_NODE)
+        blind = self.prompt_missing >= (1 if has_key else GATE_BLIND_READS)
         if self.state.target in self.state.disabled_families:
             self.target = None
             self.state.target = ""
@@ -638,22 +709,29 @@ class ElysianRun(CustomAction):
                 blind = GATE_BLIND_PROMPT_PC if desktop else GATE_BLIND_PROMPT
                 point = (min(1040, blind[0] + offset), blind[1])
                 note = "（未读到前往提示，按门前位置补点）"
+            self.enter_pending = self.state.floor
+            self.state.target = actual
+            self.enter_at = time.monotonic()
+            self.enter_failure_reads = 0
+            self.enter_loading = False
+            self.enter_slipped = 0
+            if self.final_clear:
+                self.final_gate_clicked = True
+            # 先点再记录：上报和存图约耗时 1 秒，角色还在滑动时提示会先消失。
+            if has_key:
+                self.context.run_action(GATE_INTERACT_NODE)
+            self.click(*point, 0)
             self.phase(
                 "点击前往",
                 f"{actual}，第 {self.enter_attempts} 次{note}，坐标 {int(point[0])},{int(point[1])}",
             )
             self.save(True)
-            self.enter_pending = self.state.floor
-            self.state.target = actual
-            self.enter_at = time.monotonic()
-            self.enter_failure_reads = 0
-            if self.final_clear:
-                self.final_gate_clicked = True
-            self.click(*point, 1.2)
+            self.stop_event.wait(max(0, 1.2 - (time.monotonic() - self.enter_at)))
             self.progress_at = time.monotonic()
             return
         if self.nav_steps >= 40:
-            raise RunHalt("靠近门 40 步仍未读到交互提示，现场已保存")
+            self.handle_gate_timeout("靠近门 40 步仍未读到交互提示")
+            return
         detected_gates = self.detect_gates()
         gates = [
             gate
@@ -685,6 +763,15 @@ class ElysianRun(CustomAction):
             selected = [
                 r for r in visible if GATE_NAMES[r["cls_index"]] == self.state.target
             ]
+            if not selected and visible and self.lost_frames >= 2:
+                # 目标门连续两帧认不出、旁边的门却清楚可见：改走可见的门，不再原地转圈。
+                other = choose_gate(gates, self.state)
+                if other:
+                    self.target = other
+                    self.state.target = GATE_NAMES[other["cls_index"]]
+                    self.nav_steps = 0
+                    selected = [other]
+                    self.phase("改选可见的门", self.state.target)
             gate = (
                 min(
                     selected,
@@ -740,7 +827,9 @@ class ElysianRun(CustomAction):
             frames = [
                 r
                 for r in gates
-                if r.get("cls_index") in (8, 24) and r.get("score", 0) >= 0.3
+                if r.get("cls_index") in (8, 24)
+                # 商店层背景会被低分误认成门框（实测 0.3~0.46），把角色带离摊位。
+                and r.get("score", 0) >= (0.55 if self.shop_done else 0.3)
             ]
             blocked_visible = any(
                 GATE_NAMES.get(g.get("cls_index")) in self.state.disabled_families
@@ -781,6 +870,33 @@ class ElysianRun(CustomAction):
                     self.frame_lost = 0
                     self.nav_steps = self.turns = 0
                     return
+            stall = max(
+                (
+                    r
+                    for r in detected_gates
+                    if r.get("cls_index") == 13 and r.get("score", 0) >= 0.55
+                ),
+                key=lambda r: r["score"],
+                default=None,
+            )
+            if (
+                self.shop_done
+                and stall
+                and not visible
+                and not self.target
+                and self.shop_orbits < SHOP_ORBIT_STEPS
+            ):
+                cx = stall["box"][0] + stall["box"][2] / 2
+                if abs(cx - 640) > 200:
+                    self.phase("对准商店", "门在摊位后方，先转回摊位方向")
+                    delta = max(-90, min(90, int((cx - 640) * 0.25)))
+                    self.swipe(640, 360, 640 + delta, 360, 200)
+                    self.shop_orbits += 0.5
+                    return
+                self.shop_orbits += 1
+                self.phase("绕开商店", f"横移露出摊位后方的门，第 {int(self.shop_orbits)} 步")
+                self.motion.walk(self.context, 76, 0.8, dy=0)
+                return
             # 16 层是「商店+首领」双层：场景整片紫红岩壁与粉色裂纹，
             # 颜色兜底会把背景光柱当成门框（实测 20:52:13 命中 [504,196,111,207]，
             # 框内是背景光柱），把角色带偏后触发 180 秒找门超时。
@@ -790,6 +906,8 @@ class ElysianRun(CustomAction):
                 and not visible
                 and not blocked_visible
                 and self.state.floor != 16
+                # 减负层在粉色城市里，颜色兜底会把背景当成门框带偏；三扇门模型都认得。
+                and "抵达层数-减负层" not in self.text
             ):
                 frames = red_portals(self.frame) or dormant_anchors(self.frame)
             if frames and not visible:
@@ -837,7 +955,8 @@ class ElysianRun(CustomAction):
                     and self.lost_frames >= 3
                 ) or (self.turns and self.turns % 8 == 0):
                     if self.nav_recoveries >= 4:
-                        raise RunHalt("贴门恢复 4 次仍未读到门名，现场已保存")
+                        self.handle_gate_timeout("贴门恢复 4 次仍未读到门名")
+                        return
                     # 小门框被岩柱遮住时，旧目标也必须释放；单纯转动视角无法脱离碰撞。
                     self.phase("恢复走门", "清除丢失目标，后退横移离开遮挡后重新识别")
                     self.motion.walk(self.context, 0, 0.7, dy=76)
@@ -862,9 +981,7 @@ class ElysianRun(CustomAction):
                 self.swipe(640, 360, 440, 360, 320)
                 self.turns += 1
                 if self.turns >= 40:
-                    raise RunHalt(
-                        "40 次视角搜索及位置恢复后仍未找到可确认的门，现场已保存"
-                    )
+                    self.handle_gate_timeout("40 次视角搜索及位置恢复后仍未找到门")
 
     def gate_prompt(self):
         # PC 的「前往」在右侧更靠下（实测 x≈1105..1250、y≈428..467），
@@ -891,6 +1008,17 @@ class ElysianRun(CustomAction):
         """门前持续不变才重试；加载或楼层 OCR 暂缺时禁止移动。"""
         if self.enter_pending is None:
             return False
+        if "加载中" in self.text:
+            # 已进入切层加载，说明点击生效；加载期间不计时，也不能移动或转视角。
+            now = time.monotonic()
+            if not self.enter_loading:
+                self.enter_loading = True
+                self.loading_since = now
+            if now - self.loading_since > GATE_LOADING_MAX_S:
+                raise RunHalt("进门后加载超过 2 分钟，已停止并保存现场")
+            self.enter_at = now
+            self.enter_failure_reads = 0
+            return True
         elapsed = time.monotonic() - self.enter_at
         if elapsed < GATE_CLICK_CHECK_S:
             return True
@@ -917,9 +1045,17 @@ class ElysianRun(CustomAction):
             return True
         # 点击后一直没切层、也没稳定读到门前信息：多半是擦过传送门（OCR 短暂看到「前往」），
         # 先反向走一小步并转视角，再重新靠近最近的门；次数有上限，用尽后回到原有超时逻辑。
+        slipped = bool(
+            observed and observed[0] == self.enter_pending and not prompt and not family
+        )
+        self.enter_slipped = self.enter_slipped + 1 if slipped else 0
         if (
             not same_gate
-            and elapsed >= GATE_ENTER_RETRY_S
+            and not self.enter_loading
+            and (
+                elapsed >= GATE_ENTER_RETRY_S
+                or (elapsed >= GATE_MISS_RETRY_S and self.enter_slipped >= 2)
+            )
             and self.enter_recovery < GATE_ENTER_RECOVERIES
         ):
             self.enter_recovery += 1
@@ -1206,6 +1342,8 @@ class ElysianRun(CustomAction):
             and int(re.sub(r"\D", "", normalize(score["text"]))) >= 18000
         ):
             self.final_clear = self.final_exit = True
+        if self.settle_after_boss():
+            return
         # 只有同一楼层的门前提示持续存在才判定点击无效。
         # 黑屏、加载和新楼层待复核期间继续等待，禁止追加移动或战斗。
         if self.wait_gate_entry():
@@ -1258,7 +1396,7 @@ class ElysianRun(CustomAction):
             and "深层序列" in self.text
         ):
             self.phase(
-                "结算完成", "深层序列 17 层完成，任选英桀门后退出，已返回乐土大厅"
+                "结算完成", "深层序列 17 层完成，已返回乐土大厅"
             )
             self.state.result = "通关"
             self.checkpoint.unlink(missing_ok=True)
@@ -1463,10 +1601,12 @@ class ElysianRun(CustomAction):
         self.shop_pending = None
         self.shop_scrolls = self.shop_exit_steps = 0
         self.shop_steps = 0
+        self.shop_orbits = 0
         self.shop_passing = False
         self.shop_miss = 0
         self.final_clear = False
         self.final_gate_clicked = self.final_exit = False
+        self.boss_down_at = 0
         self.settlement_requested = False
         self.settlement_result_seen = False
         self.settlement_animation_waits = 0
@@ -1500,6 +1640,10 @@ class ElysianRun(CustomAction):
         self.battle_finished = False
         self.nav_started = 0
         self.enter_attempts = self.enter_failure_reads = 0
+        self.enter_loading = False
+        self.enter_slipped = 0
+        self.awaken_tries = 0
+        self.awaken_at = 0
         self.enter_recovery = 0
         self.gate_pause_used = False
         self.gate_recovery_phase = None
