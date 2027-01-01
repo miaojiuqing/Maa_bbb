@@ -21,6 +21,11 @@ def _node(context, name):
         return None
 
 
+def has_node(context, name):
+    """资源包是否注册了某个桌面端节点。"""
+    return bool(_node(context, name))
+
+
 def available(context):
     """只有桌面端资源包才注册这两个节点；安卓端返回 False。"""
     return bool(_node(context, HOLD_NODE) and _node(context, RELEASE_NODE))
