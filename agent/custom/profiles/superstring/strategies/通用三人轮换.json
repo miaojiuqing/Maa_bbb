@@ -1,0 +1,12 @@
+{
+  "name": "通用三人轮换",
+  "note": "从上到下找第一个条件成立的动作执行，执行完重新判断。写法见 docs/超弦空间智能出招.md",
+  "actions": [
+    {"name": "大招", "do": "ultimate, wait(600)", "when": "ready('ultimate') and since() > 3"},
+    {"name": "星之环", "do": "star_ring, wait(300)", "when": "ready('star_ring') and since() > 4"},
+    {"name": "武器技", "do": "weapon, wait(250)", "when": "ready('weapon') and since() > 1.5"},
+    {"name": "换人", "do": "next", "when": "field_time() > 10 and since() > 2"},
+    {"name": "闪避", "do": "dodge, wait(150)", "when": "since() > 6"},
+    {"name": "普攻", "do": "attack*4"}
+  ]
+}

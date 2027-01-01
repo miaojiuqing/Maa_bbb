@@ -1,0 +1,11 @@
+{
+  "name": "单人站场",
+  "note": "始终由队长输出，不主动换人",
+  "actions": [
+    {"name": "大招", "do": "ultimate, wait(600)", "when": "ready('ultimate') and since() > 3"},
+    {"name": "星之环", "do": "star_ring, wait(300)", "when": "ready('star_ring') and since() > 4"},
+    {"name": "武器技", "do": "weapon, wait(250)", "when": "ready('weapon') and since() > 1.5"},
+    {"name": "闪避", "do": "dodge, wait(150)", "when": "since() > 6"},
+    {"name": "普攻", "do": "attack*4"}
+  ]
+}

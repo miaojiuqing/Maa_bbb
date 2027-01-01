@@ -1,0 +1,178 @@
+{
+    "超弦智能-选定房间": {
+        "pre_delay": 500,
+        "post_delay": 1000,
+        "action": "Click",
+        "target": [
+            231,
+            240,
+            36,
+            38
+        ],
+        "next": [
+            "超弦智能-房间已选中"
+        ]
+    },
+    "超弦智能-房间已选中": {
+        "next": [
+            "超弦空间-已进入编队界面",
+            "[JumpBack]超弦空间-点击进入编队界面"
+        ]
+    },
+    "超弦智能-战斗中": {
+        "recognition": "TemplateMatch",
+        "roi": [
+            0,
+            54,
+            83,
+            150
+        ],
+        "green_mask": true,
+        "template": [
+            "周期性任务/超弦空间/超弦空间-战斗中.png"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "超弦智能-生命": {
+        "recognition": "OCR",
+        "roi": [
+            362,
+            638,
+            130,
+            26
+        ],
+        "only_rec": true,
+        "expected": [
+            "\\d+/\\d+"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "超弦智能-能量": {
+        "recognition": "OCR",
+        "roi": [
+            778,
+            690,
+            72,
+            24
+        ],
+        "only_rec": true,
+        "expected": [
+            "\\d+/\\d+"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "超弦智能-武器技冷却": {
+        "recognition": "OCR",
+        "roi": [
+            1101,
+            562,
+            38,
+            38
+        ],
+        "only_rec": true,
+        "expected": [
+            "^\\d{1,2}$"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "超弦智能-出招": {
+        "recognition": "TemplateMatch",
+        "roi": [
+            0,
+            54,
+            83,
+            150
+        ],
+        "green_mask": true,
+        "template": [
+            "周期性任务/超弦空间/超弦空间-战斗中.png"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 100,
+        "action": "Custom",
+        "custom_action": "SuperstringFight",
+        "custom_action_param": {
+            "strategy": "按队伍自动匹配"
+        },
+        "next": [
+            "超弦空间-死人了退出任务",
+            "超弦空间-战斗结束-胜利",
+            "超弦空间-战斗结束-失败",
+            "超弦智能-出招",
+            "超弦空间-已进入战斗"
+        ]
+    },
+    "超弦智能-第四间-已进入编队界面": {
+        "roi": [
+            393,
+            70,
+            194,
+            94
+        ],
+        "recognition": "OCR",
+        "expected": [
+            "预设队伍"
+        ],
+        "next": [
+            "超弦智能-第四间-切换编队流程"
+        ]
+    },
+    "超弦智能-第四间-切换编队流程": {
+        "next": [
+            "超弦智能-第四间-已选中所需编队",
+            "[JumpBack]超弦智能-第四间-点击选择所需编队",
+            "[JumpBack]超弦空间-点击进入预设队伍选择界面"
+        ]
+    },
+    "超弦智能-第四间-已选中所需编队": {
+        "roi": [
+            808,
+            276,
+            369,
+            115
+        ],
+        "recognition": "TemplateMatch",
+        "threshold": 0.85,
+        "template": [
+            "周期性任务/超弦空间/已选中所选编队.png"
+        ],
+        "pre_delay": 500,
+        "post_delay": 1000,
+        "action": "Click",
+        "target": [
+            1112,
+            672,
+            97,
+            22
+        ],
+        "next": [
+            "超弦空间-编队完成后进入战斗流程",
+            "超弦智能-第四间-已选中所需编队",
+            "超弦空间-已进入战斗"
+        ]
+    },
+    "超弦智能-第四间-点击选择所需编队": {
+        "roi": [
+            1133,
+            12,
+            147,
+            53
+        ],
+        "recognition": "OCR",
+        "expected": [
+            "预设队伍"
+        ],
+        "action": "Click",
+        "target": [
+            850,
+            309,
+            90,
+            29
+        ]
+    }
+}
